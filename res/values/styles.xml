@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@style/Base">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/soft</item>
+        <item name="android:colorAccent">@color/thread</item>
+        <item name="android:colorControlNormal">@color/field</item>
+        <item name="android:colorButtonNormal">@color/button</item>
+        <item name="android:textColorPrimaryInverse">@color/onbutton</item>
+        <item name="android:textViewStyle">@style/Text</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Base" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <!-- For everything that hangs on the curtain -->
+    <style name="OnCloth">
+        <item name="android:textColorPrimary">@color/cotton</item>
+        <item name="android:textColorSecondary">@color/cotton_soft</item>
+        <item name="android:colorAccent">@color/cotton_thread</item>
+        <item name="android:colorButtonNormal">@color/cotton</item>
+        <item name="android:textColorPrimaryInverse">@color/cloth</item>
+    </style>
+
+    <style name="Text" parent="@android:style/Widget.Material.TextView">
+        <item name="android:fontFamily">@font/text</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:lineSpacingMultiplier">1.12</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Text.Soft">
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+    <style name="Text.Strong">
+        <item name="android:fontFamily">@font/strong</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="Text.Head">
+        <item name="android:fontFamily">@font/head</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="Text.Verse">
+        <item name="android:fontFamily">@font/verse</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:lineSpacingMultiplier">1</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:textLocale">ar</item>
+    </style>
+    <style name="Text.Link" parent="Text.Strong">
+        <item name="android:textColor">?android:attr/colorAccent</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+    <style name="Text.Button" parent="Text.Strong">
+        <item name="android:textColor">?android:attr/textColorPrimaryInverse</item>
+        <item name="android:background">@drawable/button</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="Field" parent="Text">
+        <item name="android:background">@drawable/frame</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColorHint">?android:attr/textColorSecondary</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:cursorVisible">true</item>
+    </style>
+    <style name="Key" parent="Text.Head">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:accessibilityHeading">false</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">58dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+    <style name="Seam">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">4dp</item>
+        <item name="android:background">@drawable/seam</item>
+    </style>
+</resources>

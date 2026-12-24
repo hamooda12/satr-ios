@@ -7,4 +7,4 @@
     android:isAccessibilityTool="false"
     android:notificationTimeout="0"
     android:settingsActivity="app.satr.MainActivity"
-    android:description="@string/about" />
+    android:description="@string/service_about" />

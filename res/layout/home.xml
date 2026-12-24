@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <FrameLayout android:id="@+id/cloth" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:id="@+id/on" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="258dp" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="20dp"
+                android:paddingBottom="70dp" android:theme="@style/OnCloth">
+                <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/on" android:textSize="44sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:baselineAligned="true">
+                    <TextView android:id="@+id/count" style="@style/Text.Head" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:accessibilityHeading="false" android:textSize="34sp" />
+                    <TextView android:id="@+id/count_text" style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="18sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="90dp" />
+        </FrameLayout>
+        <LinearLayout android:id="@+id/off" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:visibility="gone">
+            <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/off" android:textSize="44sp" />
+            <TextView android:id="@+id/off_text" style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/off_text" android:textSize="18sp" />
+            <TextView android:id="@+id/turn_on" style="@style/Text.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="12dp" android:text="@string/turn_on" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+            android:paddingHorizontal="24dp" android:paddingBottom="20dp">
+            <TextView android:id="@+id/verse" style="@style/Text.Verse" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+            <TextView android:id="@+id/source" style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAlignment="center" android:textSize="16sp" />
+            <LinearLayout android:id="@+id/try_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical">
+                <TextView android:id="@+id/try_label" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/try_field" android:text="@string/try_it" android:textSize="17sp" />
+                <EditText android:id="@+id/try_field" style="@style/Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/try_hint"
+                    android:imeOptions="flagNoPersonalizedLearning" android:inputType="text|textNoSuggestions" />
+            </LinearLayout>
+            <Space android:layout_width="0dp" android:layout_height="12dp" />
+            <LinearLayout android:id="@+id/words" style="@style/Row">
+                <TextView style="@style/Text.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/words" />
+                <TextView android:id="@+id/words_count" style="@style/Text.Soft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:importantForAccessibility="no" android:src="@drawable/go" />
+            </LinearLayout>
+            <View style="@style/Seam" />
+            <LinearLayout style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginVertical="10dp" android:orientation="vertical">
+                    <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/strict" android:text="@string/strict" />
+                    <TextView style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/strict_text" android:textSize="15sp" />
+                </LinearLayout>
+                <Switch android:id="@+id/strict" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="12dp"
+                    android:switchMinWidth="52dp" android:thumb="@drawable/thumb" android:track="@drawable/track" android:thumbTint="@null" android:trackTint="@null" />
+            </LinearLayout>
+            <View style="@style/Seam" />
+            <LinearLayout android:id="@+id/lock" style="@style/Row">
+                <TextView style="@style/Text.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/lock" />
+                <TextView android:id="@+id/lock_kind" style="@style/Text.Soft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:importantForAccessibility="no" android:src="@drawable/go" />
+            </LinearLayout>
+            <View style="@style/Seam" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp">
+                <TextView android:id="@+id/help" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/help" />
+                <TextView android:id="@+id/about" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="36dp" android:text="@string/about" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

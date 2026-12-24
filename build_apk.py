@@ -15,13 +15,14 @@ ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
 TOOLS = ROOT / "tools"
 KEYS = Path.home() / ".satr"  # outside the project, so the signing key cannot be uploaded by mistake
-FONT = "https://github.com/mustafahasan06/satr-font/releases/download/v0.1.0"
+FONT = "https://github.com/mustafahasan06/satr-font/releases/download/v0.2.0"
 GOOGLE = "https://dl.google.com/dl/android/maven2/com/android/tools"
 # Windows only. For Linux or macOS use aapt2's -linux or -osx jar and its hash.
 PARTS = {
     # The font holds all the word rules. For a newer one, change the version in FONT and both hashes.
-    "font": (f"{FONT}/Satr.ttf", "c1f8e86ad1bc4895f0cbd4c76d5efce6ed74a1b2d7d791ff89d649212ff7cba1"),
-    "words": (f"{FONT}/test.py", "28627774c9d6494fb263b22ca3ad078671de1e29a2d662fc1f93453e1792ba41"),  # its word lists, for SatrTest.java
+    "font": (f"{FONT}/Satr.ttf", "af32c0274306ec418e71a88ea5432ed22e6fe502476a3132bd847a85ee639d80"),
+    "phrases": (f"{FONT}/phrases.txt", "3b3ef4cad53eda113dda1e059e8020461d72d9e383187bc6b9ff07cec96694ab"),
+    "words": (f"{FONT}/test.py", "ed6c0fa75ad5e78adefcbd7ffcd960dafacec43e0a5e71d0c00ae3b33f912572"),  # its word lists, for SatrTest.java
     "aapt2": (f"{GOOGLE}/build/aapt2/8.13.2-14304508/aapt2-8.13.2-14304508-windows.jar",
               "5dc730c3dc454b76d779a46036c06fd9c874039a31e22214434ecdbe64c3300a"),
     "r8": (f"{GOOGLE}/r8/8.13.19/r8-8.13.19.jar", "7712edbae6a71f35937ffc1bd5f4c202919ef2a5e58d3c3544015a868a3cf457"),
@@ -81,7 +82,7 @@ def main():
     for d in ("gen", "classes", "dex", "assets"):
         shutil.rmtree(out / d, ignore_errors=True)
         (out / d).mkdir(parents=True)
-    for f in (tool("font"), *(ROOT / "licenses").iterdir()):  # licences have to travel with the font
+    for f in (tool("font"), tool("phrases"), *(ROOT / "licenses").iterdir()):  # licences have to travel with the font
         shutil.copy(f, out / "assets")
     DIST.mkdir(exist_ok=True)
     run(aapt2, "compile", "--dir", ROOT / "res", "-o", out / "res.zip")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#11141D</color>
+    <color name="raised">#1A1F2C</color>
+    <color name="ink">#ECE8DF</color>
+    <color name="soft">#A8AEBE</color>
+    <color name="line">#666E84</color>
+    <color name="thread">#E8848C</color>
+    <color name="button">#ECE8DF</color>
+    <color name="onbutton">#1C2747</color>
+    <color name="field">#7D859A</color>
+</resources>

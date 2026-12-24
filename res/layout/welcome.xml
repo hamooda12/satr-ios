@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <FrameLayout android:id="@+id/cloth" android:layout_width="match_parent" android:layout_height="294dp">
+            <!-- The cloth is tied up on the left, so the word always hangs on the right -->
+            <ImageView android:id="@+id/mark" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|right"
+                android:layout_marginTop="40dp" android:layout_marginRight="28dp" android:contentDescription="@string/app_name" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+            android:paddingHorizontal="24dp" android:paddingBottom="20dp">
+            <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/welcome" android:textSize="25sp" />
+            <TextView style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/welcome_text" />
+            <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="@string/whose" android:textSize="22sp" />
+            <LinearLayout android:id="@+id/child" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="100dp" android:gravity="center_vertical"
+                android:background="@drawable/frame" android:paddingHorizontal="20dp" android:paddingVertical="10dp">
+                <ImageView android:id="@+id/child_icon" android:layout_width="39dp" android:layout_height="39dp" android:scaleType="center" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="18dp" android:orientation="vertical">
+                    <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/child" android:textSize="26sp" />
+                    <TextView style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/child_text" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/self" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="100dp" android:gravity="center_vertical"
+                android:background="@drawable/frame" android:paddingHorizontal="20dp" android:paddingVertical="10dp">
+                <ImageView android:id="@+id/self_icon" android:layout_width="39dp" android:layout_height="39dp" android:scaleType="center" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="18dp" android:orientation="vertical">
+                    <TextView style="@style/Text.Head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/self" android:textSize="26sp" />
+                    <TextView style="@style/Text.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/self_text" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

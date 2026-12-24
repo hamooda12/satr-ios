@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#F2F1ED</color>
+    <color name="raised">#FBFBF9</color>
+    <color name="ink">#1C2438</color>
+    <color name="soft">#555D72</color>
+    <color name="line">#8B91A1</color>
+    <color name="thread">#A3283A</color>
+    <color name="button">#26365E</color>
+    <color name="onbutton">#F4F1EA</color>
+    <color name="field">#7A8194</color>
+    <!-- On the curtain, the same by day and by night -->
+    <color name="cloth">#26365E</color>
+    <color name="cotton">#F4F1EA</color>
+    <color name="cotton_soft">#C6CCDD</color>
+    <color name="cotton_thread">#EE8890</color>
+</resources>

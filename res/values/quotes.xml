@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One per day. Each was compared letter by letter with two sources: the Quran with tanzil.net and quran.com, the hadith
+     with the printed editions on shamela.ws and with sunnah.com. Do not retype them by hand. verses and sources go in pairs. -->
+<resources>
+    <string-array name="verses">
+        <item>﴿\u00A0وَقُولُوا لِلنَّاسِ حُسْنًا\u00A0﴾</item>
+        <item>﴿\u00A0وَقُل لِّعِبَادِي يَقُولُوا الَّتِي هِيَ أَحْسَنُ\u00A0﴾</item>
+        <item>﴿\u00A0أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ\u00A0﴾</item>
+        <item>﴿\u00A0إِلَيْهِ يَصْعَدُ الْكَلِمُ الطَّيِّبُ وَالْعَمَلُ الصَّالِحُ يَرْفَعُهُ\u00A0﴾</item>
+        <item>﴿\u00A0قَوْلٌ مَّعْرُوفٌ وَمَغْفِرَةٌ خَيْرٌ مِّن صَدَقَةٍ يَتْبَعُهَا أَذًى\u00A0﴾</item>
+        <item>﴿\u00A0وَإِذَا مَرُّوا بِاللَّغْوِ مَرُّوا كِرَامًا\u00A0﴾</item>
+        <item>﴿\u00A0وَلْيَعْفُوا وَلْيَصْفَحُوا أَلَا تُحِبُّونَ أَن يَغْفِرَ اللَّهُ لَكُمْ\u00A0﴾</item>
+        <item>لَا يَسْتُرُ عَبْدٌ عَبْدًا فِي الدُّنْيَا إِلَّا سَتَرَهُ اللَّهُ يَوْمَ الْقِيَامَةِ</item>
+        <item>… وَمَنْ سَتَرَ مُسْلِمًا سَتَرَهُ اللَّهُ فِي الدُّنْيَا وَالْآخِرَةِ، وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ …</item>
+        <item>… اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي …</item>
+        <item>مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ …</item>
+        <item>… وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ …</item>
+        <item>الْحَيَاءُ لَا يَأْتِي إِلَّا بِخَيْرٍ</item>
+        <item>الْمُسْلِمُ مَنْ سَلِمَ النَّاسُ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُؤْمِنُ مَنْ أَمِنَهُ النَّاسُ عَلَى دِمَائِهِمْ وَأَمْوَالِهِمْ</item>
+        <item>لَمْ يَكُنِ النَّبِيُّ ﷺ فَاحِشًا وَلَا مُتَفَحِّشًا، وَكَانَ يَقُولُ: «إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلَاقًا»</item>
+    </string-array>
+    <string-array name="sources">
+        <item>“And speak kindly to people.”\nQuran 2:83</item>
+        <item>“And tell My servants to say that which is best.”\nQuran 17:53</item>
+        <item>“Have you not seen how God sets forth a parable: a good word is like a good tree, whose root is firm and whose branches are in the sky?”\nQuran 14:24</item>
+        <item>“To Him rise good words, and righteous work raises them.”\nQuran 35:10</item>
+        <item>“A kind word and forgiveness are better than charity followed by hurt.”\nQuran 2:263</item>
+        <item>“And when they pass by idle or ill speech, they pass by with dignity.”\nQuran 25:72</item>
+        <item>“Let them pardon and overlook. Would you not love for God to forgive you?”\nQuran 24:22</item>
+        <item>“No servant covers the faults of another servant in this world but God will cover his faults on the Day of Resurrection.”\nHadith, Sahih Muslim 2590</item>
+        <item>“… Whoever covers the faults of a Muslim, God will cover his faults in this world and the next; and God helps His servant as long as the servant helps his brother …”\nHadith, Sahih Muslim 2699</item>
+        <item>“… O God, cover my faults and calm my fears …”\nHadith, Sunan Ibn Majah 3871 and Abu Dawud 5074</item>
+        <item>“Whoever believes in God and the Last Day, let him say what is good or keep silent …”\nHadith, Sahih al-Bukhari 6475 and Muslim 47</item>
+        <item>“… And a good word is an act of charity …”\nHadith, Sahih al-Bukhari 2989 and Muslim 1009</item>
+        <item>“Modesty brings nothing but good.”\nHadith, Sahih al-Bukhari 6117 and Muslim 37</item>
+        <item>“The Muslim is the one from whose tongue and hand people are safe, and the believer is the one people trust with their lives and their property.”\nHadith, Sunan al-Nasa\'i 4995</item>
+        <item>“The Prophet, peace be upon him, was never obscene nor did he use obscene language, and he used to say: ‘Among the best of you are those with the best character.’”\nHadith, Sahih al-Bukhari 3559 and Muslim 2321</item>
+    </string-array>
+</resources>

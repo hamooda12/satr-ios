@@ -1,13 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Satr</string>
-    <string name="about">Satr covers swear words in Arabic, Arabizi and English with black bars, in most apps. To do this it reads the text on the screen. Everything stays on this phone: the app has no internet permission and saves nothing.</string>
-    <string name="on">Satr is ON</string>
-    <string name="off">Satr is OFF</string>
-    <string name="steps">1. Tap “Accessibility settings”, open Satr (it may be under “Downloaded apps”) and turn it on.\n\n2. If Android says “Restricted setting”: tap “App info” here, allow restricted settings (in the ⋮ menu or at the bottom of the page), then do step 1 again.\n\n3. On Xiaomi, Redmi and POCO: in “App info”, also turn on Autostart and set Battery saver to “No restrictions”.</string>
-    <string name="settings">Accessibility settings</string>
-    <string name="info">App info</string>
-    <string name="hint">Type a swear word here to test</string>
-    <string name="stats">Test results since Satr was turned on</string>
-    <string name="row">%1$s\nmost bars at once %2$d, of which whole text boxes %3$d, slowest scan %4$d ms</string>
+    <string name="service_about">Satr covers swear words in Arabic, Arabizi and English with a strip of cloth, in most apps. To do this it reads the text on the screen. Everything stays on this phone: the app has no internet permission and never saves your texts.</string>
+
+    <string name="welcome">Satr covers the swear words on your screen, in most apps.</string>
+    <string name="welcome_text">It has no internet access. Nothing leaves this phone.</string>
+    <string name="whose">Whose phone is this?</string>
+    <string name="child">My child\'s</string>
+    <string name="child_text">Your secret PIN protects the settings</string>
+    <string name="self">My own</string>
+    <string name="self_text">I protect myself, with a wait before it turns off if I like</string>
+
+    <string name="pin_title">Choose a parent PIN</string>
+    <string name="pin_again">Type it again</string>
+    <string name="pin_text">4 to 6 digits. You need it to change the settings or to turn Satr off.</string>
+    <string name="pin_differs">The two PINs were not the same. Choose one again.</string>
+    <string name="pin_note">Write it down in a safe place. Nobody can recover it for you.</string>
+    <string name="next">Continue</string>
+    <string name="erase">Erase</string>
+    <plurals name="typed"><item quantity="one">%d digit typed</item><item quantity="other">%d digits typed</item></plurals>
+
+    <string name="wait_title">Wait before turning off</string>
+    <string name="wait_text">If you want to turn Satr off one day, how long should it make you wait first? A short pause often is enough to change your mind.</string>
+    <string name="wait_none">No wait</string>
+    <string name="wait_10">10 minutes</string>
+    <string name="wait_60">1 hour</string>
+    <string name="wait_day">1 day</string>
+    <string name="wait_note">If the phone restarts during the wait, you have to start it again.</string>
+
+    <plurals name="setup_left"><item quantity="one">One step left</item><item quantity="other">%d steps left</item></plurals>
+    <string name="setup_text">Then Satr starts its work.</string>
+    <string name="setup_done">All is ready</string>
+    <string name="setup_done_text">Satr covers swear words from now on.</string>
+    <string name="done">Done</string>
+    <string name="start">Start</string>
+    <string name="later">Finish later</string>
+    <string name="step_service">Turn on Satr</string>
+    <string name="step_service_text">Open Satr on the accessibility page (it may be under “Downloaded apps”) and turn it on. This is how it sees the words it has to cover.</string>
+    <string name="step_service_button">Open accessibility</string>
+    <string name="step_restricted">Did “Restricted setting” appear? Open App info, choose “Allow restricted settings” from the ⋮ menu or at the bottom of the page, then come back and try again.</string>
+    <string name="app_info">Open App info</string>
+    <string name="step_notify">Allow notifications</string>
+    <string name="step_notify_text">So that Satr can tell you when the phone has stopped it.</string>
+    <string name="step_notify_button">Allow notifications</string>
+    <string name="step_xiaomi">Autostart and battery</string>
+    <string name="step_xiaomi_text">On Xiaomi, Redmi and POCO: turn on Autostart and set Battery saver to “No restrictions”, or the phone will stop Satr.</string>
+    <string name="step_xiaomi_button">Open App info</string>
+
+    <string name="on">Satr is on</string>
+    <string name="off">Satr is off</string>
+    <string name="off_short">Nothing is covered right now. Tap to turn it on.</string>
+    <string name="off_text">Nothing is covered right now.</string>
+    <string name="stuck_short">The phone stopped it. Turn it off and on again.</string>
+    <string name="stuck_text">The phone has stopped it. Open accessibility, turn Satr off and then on again.</string>
+    <string name="turn_on">Turn on Satr</string>
+    <plurals name="covered"><item quantity="one">word covered today</item><item quantity="other">words covered today</item></plurals>
+    <string name="try_it">Try it</string>
+    <string name="try_hint">Type a swear word to see it covered</string>
+    <string name="words">My words</string>
+    <string name="strict">Cover mild insults too</string>
+    <string name="strict_text">Such as calling someone حمار (donkey) or كلب (dog). This also covers these words when they are meant normally.</string>
+    <string name="lock">Protection</string>
+    <string name="lock_pin">Parent PIN</string>
+    <string name="help">Help</string>
+    <string name="about">About Satr</string>
+
+    <string name="words_text">Satr covers them wherever they appear. Tap a strip to see its word.</string>
+    <string name="word_hint">Word or phrase</string>
+    <string name="add">Add</string>
+    <string name="delete">Delete</string>
+    <string name="covered_word">Covered word. Tap to show it.</string>
+    <string name="word_too_short">Too short: this would cover ordinary words</string>
+    <string name="words_note">Your words stay on this phone only.</string>
+    <string name="back">Back</string>
+
+    <string name="gate_child">Satr is protected</string>
+    <string name="gate_child_text">Turning it off or removing it needs the parent PIN.</string>
+    <string name="wrong_pin">This PIN is not right.</string>
+    <string name="blocked">Too many tries. You can try again in:</string>
+    <string name="gate_self">Take a moment</string>
+    <string name="gate_self_text">You chose to wait before Satr can be turned off: %1$s.</string>
+    <string name="gate_waiting">You chose to wait before Satr can be turned off: %1$s. Time left:</string>
+    <string name="start_wait">Start the wait</string>
+    <string name="keep">Keep Satr on</string>
+
+    <string name="channel">Satr was stopped</string>
+    <string name="help_text"><b>Satr stopped by itself</b>\nXiaomi, Redmi, POCO and some other phones stop apps to save battery. In App info turn on Autostart and set Battery saver to “No restrictions”. In the list of recent apps, hold Satr and lock it.\n\n<b>“Restricted setting” appears</b>\nAndroid shows this for apps from outside the store. Open App info, then “Allow restricted settings” from the ⋮ menu or at the bottom of the page, then turn Satr on again.\n\n<b>What Satr cannot cover</b>\nText inside pictures and videos, and speech. A word may also be visible for a moment before the strip reaches it.\n\n<b>I forgot the PIN</b>\nNobody can recover it. Start the phone in safe mode: there Satr does not run and can be removed. Then install it again.\n\n<b>What a child can still do</b>\nSatr makes it hard to turn it off, not impossible: safe mode and a computer get around it. It works best together with a good talk.\n\n<b>An ordinary word is covered</b>\nPlease report it on the project\'s page, so that it is corrected for everyone.</string>
+    <string name="about_text">Satr (ستر) means a curtain: covering what should not be seen. It is free, without advertising, and its code is open for everyone.\n\n<b>What it reads and what it keeps</b>\nIt reads the text on the screen to find swear words, and forgets it at once. It keeps only your settings, your own words and how many words it covered today. It has no permission to use the internet, so it cannot send anything.\n\n<b>Thanks</b>\nThe idea of hiding words with a font is from Childsafe by Harpal Jadeja. Letters: Vazirmatn, Reem Kufi, IBM Plex Sans Arabic (as Satr Text) and Amiri. The licences are in the app\'s files and on the project\'s page.</string>
+    <string name="code">Project page and code</string>
+    <string name="row">%1$s\nmost strips at once %2$d, of which whole text boxes %3$d, slowest scan %4$d ms</string>
 </resources>

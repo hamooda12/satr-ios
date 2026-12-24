@@ -19,6 +19,7 @@ import java.util.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.*;
 import org.robolectric.shadow.api.Shadow;
@@ -88,7 +89,7 @@ public class SatrTest {
     }
 
     @Test public void words() throws Exception {
-        Matcher m = new Matcher(new Font.Builder(RuntimeEnvironment.getApplication().getAssets(), "Satr.ttf").build());
+        Matcher m = new Matcher(new Font.Builder(RuntimeEnvironment.getApplication().getAssets(), "Satr.ttf").build(), rules("", false));
         String cases = Files.readString(Paths.get("tools/test.py"));  // the same lists the font is tested with
         List<String> wrong = new ArrayList<>();
         String[] hide = section(cases, "HIDE").trim().split("\\s+"), show = section(cases, "SHOW").trim().split("\\s+");
@@ -114,9 +115,11 @@ public class SatrTest {
         for (String t : texts) { TextView v = new TextView(a); v.setText(t); v.setTextSize(20); v.setPadding(30, 24, 30, 24); list.addView(v); }
         Painted painted = new Painted(a, "painted shit"), clean = new Painted(a, "painted hello");
         list.addView(painted, 700, 90); list.addView(clean, 700, 90);
-        ImageView avatar = new ImageView(a), video = new ImageView(a);
-        avatar.setContentDescription("شرموطة"); video.setContentDescription("video: shit happens");
-        list.addView(avatar, 200, 120);
+        ImageView avatar = new ImageView(a);
+        Button connect = new Button(a);
+        View video = new View(a), label = new View(a);  // some apps give their text only as a description
+        video.setContentDescription("video: shit happens"); label.setContentDescription("shit happens"); avatar.setContentDescription("شرموطة"); connect.setContentDescription("Invite شرموطة to connect");
+        list.addView(avatar, 200, 120); list.addView(connect, 200, 120); list.addView(label, 500, 80);
         EditText password = new EditText(a); password.setInputType(0x81); password.setText("fuck"); list.addView(password);
         list.addView(video, 1080, 1500);
         list.addView(new View(a), 10, 3000);
@@ -132,10 +135,10 @@ public class SatrTest {
         settle(s);
         shot(root, s, "bars.png");
         List<Rect> before = s.bars.rects;
-        // fuck, shit, شرموطة, "f u c k", then كس 5ara a7a, then three words, the painted box and the avatar
+        // fuck, shit, شرموطة, "f u c k", then كس 5ara a7a, then three words the painted box and the label. Nothing on the photo and the button
         assertEquals(before.toString(), 1 + 1 + 1 + 1 + 3 + 3 + 1 + 1, before.size());
         assertTrue("painted text is covered whole", before.contains(onScreen(painted)));
-        assertTrue(before.contains(onScreen(avatar)));
+        assertTrue(before.contains(onScreen(label)));
         for (Rect r : before) assertTrue(r + " is not a word", r.height() <= 120 && r.width() <= 700 && r.width() > 20);
         // Each bar of real text must sit exactly on its word.
         TextView first = (TextView) list.getChildAt(0);
@@ -168,16 +171,220 @@ public class SatrTest {
         assertFalse(SatrService.on);
     }
 
-    @Test public void screenEnglish() throws Exception { page("app-en.png"); }
+    static Rules rules(String list, boolean strict, String... own) throws IOException {
+        return new Rules(new ByteArrayInputStream(list.getBytes(StandardCharsets.UTF_8)), strict, List.of(own));
+    }
 
-    @Test @Config(qualifiers = "+ar-ldrtl") public void screenArabic() throws Exception { page("app-ar.png"); }
+    static String covered(Rules r, String text) {
+        StringBuilder out = new StringBuilder(text);
+        r.find(text, (from, to) -> { for (int i = from; i < to; i++) out.setCharAt(i, '#'); });
+        return out.toString();
+    }
 
-    static void page(String name) throws Exception {
-        SatrService.stats.put("com.example", new int[] {4, 1, 38});
-        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+    @Test public void phrases() throws Exception {
+        String list = "# note\nابن/بنت كلب/كلاب\nيلعن/انعل ابو~/ام~\nيا كلب\nyel3an abouk\n? حمار~\n? ساف/حقير*\n? عير\n! بعير/العزى\n";
+        Rules r = rules(list, false, "يا فاشل", "zift", "butt", "god", "10x", "يا ابن الحمار", "sh!t", "you're dumb");
+        String[][] cases = {
+            {"يا ابن الكلب روح", "يا ######### روح"}, {"وابن كلب", "########"}, {"إبنُ الكَلْبِ", "#############"}, {"#ابن_الكلب", "##########"},
+            {"يابن الكلب", "##########"}, {"يا كلبببب", "#########"}, {"يافاشل", "######"}, {"الابن والكلب", "الابن والكلب"},
+            {"عندي ابن، كلب، وقطة", "عندي ابن، كلب، وقطة"}, {"بنت\nكلب", "بنت\nكلب"}, {"but no butt, buttt", "but no ####, #####"}, {"good goood zifffft", "good ##### #######"}, {"100x 10x", "100x ###"}, {"يابن الحمار، ياابن الحمار", "###########، ############"}, {"sh!t", "####"}, {"you're dumb", "###########"},
+            {"ابن خالي والكلب", "ابن خالي والكلب"}, {"ابن. ثم سطر جديد: كلب", "ابن. ثم سطر جديد: كلب"}, {"ابن كلبي", "ابن كلبي"},
+            {"الله يلعن ابوكم", "الله ##########"}, {"بنت كلاب", "########"}, {"انعل امك", "########"}, {"يا كلب وكلب", "###### وكلب"}, {"ياكلب", "#####"}, {"yel3an abouk ya", "############ ya"}, {"الحمار حيوان", "الحمار حيوان"},
+            {"أنت يا فاشلة", "أنت ########"}, {"أنت يا فاشل", "أنت #######"}, {"ya ZIFT", "ya ####"}, {"zifta", "zifta"}, {"😀 كلب", "😀 كلب"}, {"", ""}};
+        for (String[] c : cases) assertEquals(c[1], covered(r, c[0]));
+        assertEquals("###### حيوان", covered(rules(list, true), "الحمار حيوان"));
+        assertEquals("######### ###### فاس سا", covered(rules(list, true), "والحقيرين سافلات فاس سا"));
+        assertEquals("يا ### البعير والعزى", covered(rules(list, true), "يا عير البعير والعزى"));
+        assertEquals("يا ### البعير ######", covered(rules(list, true, "عزي", "العزى"), "يا عير البعير والعزى"));
+        assertFalse(Rules.usable("م") || Rules.usable("ممم") || Rules.usable("!!") || Rules.usable("a & b"));
+        assertTrue(Rules.usable("sh!t") && Rules.usable("كلمة"));
+        Matcher m = new Matcher(new Font.Builder(RuntimeEnvironment.getApplication().getAssets(), "Satr.ttf").build(), r);
+        assertArrayEquals(new int[] {0, 7, 9, 13}, m.find("ابن كلب، fuck"));
+    }
+
+    @Test public void lock() {
+        Store s = new Store(RuntimeEnvironment.getApplication());
+        assertTrue("free before anything is chosen", s.open());
+        s.child("4821");
+        assertFalse(s.open());
+        assertFalse(s.check("1234"));
+        assertTrue(s.check("4821"));
+        for (int i = 0; i < 5; i++) assertFalse(s.check("0000"));
+        assertTrue(s.blocked() > 0);
+        assertFalse("the right PIN does not work while blocked", s.check("4821"));
+        ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(5));
+        assertTrue(s.check("4821"));
+        s.open(5);
+        assertTrue(s.open());
+        ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(6));
+        assertFalse(s.open());
+
+        s.self(10);
+        assertEquals(-1, s.waiting());
+        s.startWaiting();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(9));
+        assertTrue(s.waiting() > 0);
+        ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(1));
+        assertEquals(0, s.waiting());
+        android.provider.Settings.Global.putInt(RuntimeEnvironment.getApplication().getContentResolver(), "boot_count", 7);
+        assertEquals("a restart cancels the wait", -1, s.waiting());
+        s.startWaiting();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofDays(3));
+        assertEquals("a wait of last week does not count", -1, s.waiting());
+        s.self(0);
+        assertTrue(s.open());
+    }
+
+    /** What happens to the lock when the user leaves the app and comes back later. */
+    @Test public void comingBack() {
+        Store s = new Store(RuntimeEnvironment.getApplication());
+        s.ready(true);
+        s.child("4821");
+        s.open(5);
+        ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup().visible();
+        MainActivity a = c.get();
+        a.findViewById(R.id.lock).performClick();
+        assertNotNull("the page behind the PIN", a.findViewById(R.id.self));
+        c.pause().stop();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofHours(1));
+        c.restart().start().resume();
+        assertNull("is closed for the next one who opens the app", a.findViewById(R.id.self));
+
+        Switch strict = a.findViewById(R.id.strict);
+        strict.setChecked(true);  // like sliding it, which is not a click
+        assertTrue(s.strict());
+        strict.setChecked(false);
+        assertTrue("off needs the PIN", s.strict() && strict.isChecked());
+
+        s.self(60);
+        c.pause().resume();
+        a.findViewById(R.id.lock).performClick();
+        a.findViewById(R.id.start).performClick();
+        assertEquals("the wait goes on after Back", View.VISIBLE, gate(a).findViewById(R.id.back).getVisibility());
+        gate(a).findViewById(R.id.back).performClick();
+        assertTrue(s.waiting() > 0);
+        ShadowSystemClock.advanceBy(java.time.Duration.ofHours(2));
+        a.findViewById(R.id.lock).performClick();
         shadowOf(android.os.Looper.getMainLooper()).idle();
-        shot(a.getWindow().getDecorView(), null, name);
-        SatrService.stats.clear();
+        assertNotNull("the wait is over", a.findViewById(R.id.self));
+        assertNull("so no curtain", gate(a));
+    }
+
+    static View gate(Activity a) {
+        ViewGroup window = a.findViewById(android.R.id.content);
+        return window.getChildCount() > 1 ? window.getChildAt(1) : null;
+    }
+
+    /** Settings pages as other apps would show them: only where Satr can be stopped does the curtain close. */
+    @Test public void guard() {
+        Activity a = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Guard g = new Guard(Robolectric.buildService(SatrService.class).create().get());
+        String about = a.getString(R.string.service_about), app = a.getString(R.string.app_name);
+        Object[][] pages = {
+            {true, "com.android.settings", new String[] {app, about, "Use " + app}},
+            {true, "com.miui.securitycenter", new String[] {"معلومات التطبيق", app, "فرض الإيقاف", "إلغاء التثبيت"}},
+            {true, "com.google.android.packageinstaller", new String[] {app, "Do you want to uninstall this app?"}},
+            {true, "com.miui.home", new String[] {"Uninstall “" + app + "”?", "Cancel"}},
+            {true, "com.android.permissioncontroller", new String[] {app, "Remove access"}},
+            {false, "com.android.permissioncontroller", new String[] {"Allow " + app + " to send you notifications?", "Allow", "Don’t allow"}},
+            {false, "com.miui.home", new String[] {app, "Chrome", "Phone", "Camera", "Maps", "Remove", "Uninstall"}},
+            {false, "com.android.settings", new String[] {"Downloaded apps", app, "TalkBack"}},
+            {false, "com.android.settings", new String[] {"App info", "Chrome", "Force stop", "Uninstall"}},
+            {false, "com.miui.home", new String[] {app, "Chrome", "Phone"}},
+            {false, "com.google.android.packageinstaller", new String[] {app, "Do you want to update this app?"}},
+        };
+        for (Object[] page : pages) {
+            LinearLayout list = new LinearLayout(a);
+            list.setOrientation(LinearLayout.VERTICAL);
+            for (String s : (String[]) page[2]) { TextView v = new TextView(a); v.setText(s); list.addView(v); }
+            a.setContentView(list);
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue(Guard.watches((String) page[1]));
+            assertEquals(Arrays.toString((String[]) page[2]), page[0], g.risky(node(list), (String) page[1]));
+        }
+        assertFalse(Guard.watches("com.whatsapp"));
+
+        // The phone's language changes while the service runs.
+        RuntimeEnvironment.setQualifiers("+ar-ldrtl");
+        LinearLayout list = new LinearLayout(a);
+        TextView v = new TextView(a);
+        v.setText(RuntimeEnvironment.getApplication().getString(R.string.service_about));
+        list.addView(v);
+        a.setContentView(list);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertNotEquals(about, v.getText().toString());
+        assertTrue("the Arabic page", g.risky(node(list), "com.android.settings"));
+    }
+
+    @Test @Config(qualifiers = "+ar-ldrtl") public void screensArabic() throws Exception { screens("ar"); }
+
+    @Test @Config(qualifiers = "+ar-ldrtl-night") public void screensArabicNight() throws Exception { screens("ar-night"); }
+
+    @Test public void screensEnglish() throws Exception { screens("en"); }
+
+    /** Walks through the app like a parent does, and saves a picture of every screen. */
+    static void screens(String name) throws Exception {
+        ShadowBuild.setManufacturer("Xiaomi");
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+        Store store = new Store(a);
+        shot(a, name + "-1-welcome");
+        a.findViewById(R.id.child).performClick();
+        type(a, "48");
+        assertFalse("four digits at least", a.findViewById(R.id.next).isEnabled());
+        shot(a, name + "-2-pin");
+        type(a, "21"); a.findViewById(R.id.next).performClick();
+        type(a, "4822"); a.findViewById(R.id.next).performClick();
+        assertEquals("the second PIN differed", Store.NEW, store.mode());
+        for (int i = 0; i < 2; i++) { type(a, "4821"); a.findViewById(R.id.next).performClick(); }
+        assertEquals(Store.CHILD, store.mode());
+        shot(a, name + "-3-setup");
+        a.findViewById(R.id.finish).performClick();
+        shot(a, name + "-4-off");
+        SatrService.on = true;
+        store.covered(23);
+        a.findViewById(R.id.cloth).getRootView();
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        shot(a, name + "-5-home");
+        a.findViewById(R.id.words).performClick();
+        for (String w : new String[] {"يا فاشل", "zift", "كلمة أطول من غيرها"}) { a.<EditText>findViewById(R.id.field).setText(w); a.findViewById(R.id.add).performClick(); }
+        a.findViewById(R.id.word).performClick();
+        assertEquals(List.of("كلمة أطول من غيرها", "zift", "يا فاشل"), store.words());
+        shot(a, name + "-6-words");
+        a.findViewById(R.id.back).performClick();
+        a.findViewById(R.id.help).performClick();
+        shot(a, name + "-7-help");
+        a.findViewById(R.id.back).performClick();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofHours(1));
+        a.findViewById(R.id.lock).performClick();
+        assertNotNull("the PIN is asked for", a.findViewById(R.id.keep));
+        type(a, "48");
+        shot(a, name + "-8-gate");
+        type(a, "21");
+        assertNotNull("and opens the page", a.findViewById(R.id.self));
+        a.findViewById(R.id.self).performClick();
+        shot(a, name + "-9-wait");
+        a.<LinearLayout>findViewById(R.id.list).getChildAt(1).performClick();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofHours(1));
+        a.findViewById(R.id.lock).performClick();
+        a.findViewById(R.id.start).performClick();
+        ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(372));
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        shot(a, name + "-10-waiting");
+        SatrService.on = false;
+    }
+
+    static void type(Activity a, String digits) {
+        View pad = a.findViewById(R.id.pad);
+        for (char d : digits.toCharArray()) {
+            ViewGroup row = (ViewGroup) ((ViewGroup) pad).getChildAt(d == '0' ? 4 : (d - '1') / 3 + 1);
+            row.getChildAt(d == '0' ? 1 : (d - '1') % 3).performClick();
+        }
+    }
+
+    static void shot(Activity a, String name) throws Exception {
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        new File("build/screens").mkdirs();
+        shot(a.getWindow().getDecorView(), null, "screens/" + name + ".png");
     }
 
     static void settle(SatrService s) {

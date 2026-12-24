@@ -7,12 +7,14 @@ import android.graphics.fonts.FontFamily;
 import android.graphics.text.PositionedGlyphs;
 import android.graphics.text.TextRunShaper;
 import android.util.LruCache;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
  * Finds swear words by shaping text with Satr.ttf and looking for its bar glyphs, so the font and
- * the app share one set of rules: words.txt, words-ar.txt and build.py.
+ * the app share one set of rules: the word lists and build.py of the font. Rules adds what needs more than one word.
  */
 final class Matcher {
     /** Three or more single characters with spaces between them ("f u c k"), or one plain word. */
@@ -25,9 +27,11 @@ final class Matcher {
     private final LruCache<String, Boolean> known = new LruCache<>(8000);
     private final Font satr;
     private final int firstBar;
+    volatile Rules rules;
 
-    Matcher(Font font) {
+    Matcher(Font font, Rules rules) {
         satr = font;
+        this.rules = rules;
         paint.setTypeface(new Typeface.CustomFallbackBuilder(new FontFamily.Builder(font).build()).build());
         PositionedGlyphs probe = shape("fuck", false);
         firstBar = probe.getGlyphId(0);  // build.py adds the six bar glyphs in a row, cs.start first
@@ -36,14 +40,25 @@ final class Matcher {
 
     /** Start and end of every word to cover, one after the other. */
     int[] find(CharSequence text) {
-        IntStream.Builder found = IntStream.builder();
+        TreeMap<Integer, Integer> found = new TreeMap<>();
+        rules.find(text, (from, to) -> found.merge(from, to, Math::max));
         for (java.util.regex.Matcher m = WORDS.matcher(text); m.find(); ) {
             String word = INVISIBLE.matcher(m.group()).replaceAll("");
             Boolean bad = known.get(word);
             if (bad == null) known.put(word, bad = hidden(word));
-            if (bad) found.add(m.start()).add(m.end());
+            if (bad) found.merge(m.start(), m.end(), Math::max);
         }
-        return found.build().toArray();
+        IntStream.Builder all = IntStream.builder();
+        int from = -1, to = -1;
+        for (Map.Entry<Integer, Integer> f : found.entrySet()) {  // join the ones that overlap
+            if (f.getKey() >= to) {
+                if (to >= 0) all.add(from).add(to);
+                from = f.getKey();
+            }
+            to = Math.max(to, f.getValue());
+        }
+        if (to >= 0) all.add(from).add(to);
+        return all.build().toArray();
     }
 
     private boolean hidden(String word) {

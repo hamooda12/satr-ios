@@ -1,13 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ستر</string>
-    <string name="about">يغطّي ستر الكلمات البذيئة بالعربية والعربيزي والإنجليزية بأشرطة سوداء في معظم التطبيقات. ولفعل ذلك يقرأ النص الظاهر على الشاشة. كل شيء يبقى على هذا الهاتف: ليس للتطبيق إذن للاتصال بالإنترنت ولا يحفظ أي شيء.</string>
+    <string name="service_about">يغطّي ستر الكلمات البذيئة بالعربية والعربيزي والإنجليزية بشريط من قماش، في معظم التطبيقات. ولفعل ذلك يقرأ النص الظاهر على الشاشة. كل شيء يبقى على هذا الهاتف: ليس للتطبيق إذن للاتصال بالإنترنت ولا يحفظ نصوصك أبدًا.</string>
+
+    <string name="welcome">يستر الكلمات البذيئة على شاشتك، في معظم التطبيقات.</string>
+    <string name="welcome_text">لا يتصل بالإنترنت، ولا يخرج من هذا الهاتف شيء.</string>
+    <string name="whose">لمن هذا الهاتف؟</string>
+    <string name="child">لطفلي</string>
+    <string name="child_text">رمز سرّي لك يحمي الإعدادات</string>
+    <string name="self">لي أنا</string>
+    <string name="self_text">أحمي نفسي، ومهلة قبل الإيقاف إن شئت</string>
+
+    <string name="pin_title">اختر رمزًا للأهل</string>
+    <string name="pin_again">اكتبه مرة ثانية</string>
+    <string name="pin_text">من ٤ إلى ٦ أرقام. تحتاج إليه لتغيير الإعدادات أو لإيقاف ستر.</string>
+    <string name="pin_differs">الرمزان غير متطابقين. اختر الرمز من جديد.</string>
+    <string name="pin_note">احفظه في مكان آمن، فلا أحد يستطيع استعادته لك.</string>
+    <string name="next">متابعة</string>
+    <string name="erase">مسح</string>
+    <plurals name="typed"><item quantity="zero">لم يُكتب أي رقم</item><item quantity="one">كُتب رقم واحد</item><item quantity="two">كُتب رقمان</item><item quantity="few">كُتبت %d أرقام</item><item quantity="many">كُتب %d رقمًا</item><item quantity="other">كُتب %d رقم</item></plurals>
+
+    <string name="wait_title">مهلة قبل الإيقاف</string>
+    <string name="wait_text">إذا أردت يومًا إيقاف ستر، فكم تريد أن تنتظر أولًا؟ كثيرًا ما تكفي مهلة قصيرة لتغيّر رأيك.</string>
+    <string name="wait_none">بلا مهلة</string>
+    <string name="wait_10">١٠ دقائق</string>
+    <string name="wait_60">ساعة</string>
+    <string name="wait_day">يوم كامل</string>
+    <string name="wait_note">إذا أُعيد تشغيل الهاتف أثناء المهلة، فعليك أن تبدأها من جديد.</string>
+
+    <plurals name="setup_left"><item quantity="one">بقيت خطوة واحدة</item><item quantity="two">بقيت خطوتان</item><item quantity="other">بقيت ثلاث خطوات</item></plurals>
+    <string name="setup_text">ثم يبدأ ستر عمله.</string>
+    <string name="setup_done">كل شيء جاهز</string>
+    <string name="setup_done_text">يغطّي ستر الكلمات البذيئة من الآن.</string>
+    <string name="done">تم</string>
+    <string name="start">ابدأ</string>
+    <string name="later">أكمل لاحقًا</string>
+    <string name="step_service">تشغيل ستر</string>
+    <string name="step_service_text">اختر «ستر» في صفحة إمكانية الوصول (قد تجده ضمن «التطبيقات التي تم تنزيلها») ثم شغّله. بهذا يرى الكلمات ليغطّيها.</string>
+    <string name="step_service_button">افتح إمكانية الوصول</string>
+    <string name="step_restricted">ظهرت رسالة «إعداد محظور»؟ افتح معلومات التطبيق، واختر «السماح بالإعدادات المحظورة» من قائمة ⋮ أو من أسفل الصفحة، ثم عُد وحاول من جديد.</string>
+    <string name="app_info">افتح معلومات التطبيق</string>
+    <string name="step_notify">السماح بالإشعارات</string>
+    <string name="step_notify_text">ليخبرك ستر إذا أوقفه الهاتف.</string>
+    <string name="step_notify_button">اسمح بالإشعارات</string>
+    <string name="step_xiaomi">التشغيل التلقائي والبطارية</string>
+    <string name="step_xiaomi_text">في هواتف شاومي وريدمي وبوكو: شغّل «التشغيل التلقائي» واجعل توفير البطارية «بلا قيود»، وإلا أوقف الهاتف ستر.</string>
+    <string name="step_xiaomi_button">افتح معلومات التطبيق</string>
+
     <string name="on">ستر يعمل</string>
     <string name="off">ستر متوقف</string>
-    <string name="steps">1. اضغط «إعدادات إمكانية الوصول»، وافتح ستر (قد تجده ضمن «التطبيقات التي تم تنزيلها») وشغّله.\n\n2. إذا ظهرت رسالة «إعداد محظور»: اضغط «معلومات التطبيق» هنا، واسمح بالإعدادات المحظورة (من قائمة ⋮ أو أسفل الصفحة)، ثم أعد الخطوة 1.\n\n3. على أجهزة شاومي وريدمي وبوكو: من «معلومات التطبيق» شغّل أيضًا التشغيل التلقائي واجعل توفير البطارية «بلا قيود».</string>
-    <string name="settings">إعدادات إمكانية الوصول</string>
-    <string name="info">معلومات التطبيق</string>
-    <string name="hint">اكتب كلمة بذيئة هنا للتجربة</string>
-    <string name="stats">نتائج التجربة منذ تشغيل ستر</string>
+    <string name="off_short">لا شيء مغطّى الآن. اضغط لتشغيله.</string>
+    <string name="off_text">لا شيء مغطّى الآن.</string>
+    <string name="stuck_short">أوقفه الهاتف. أطفئه ثم شغّله من جديد.</string>
+    <string name="stuck_text">أوقفه الهاتف. افتح إمكانية الوصول، وأطفئ ستر ثم شغّله من جديد.</string>
+    <string name="turn_on">شغّل ستر</string>
+    <plurals name="covered"><item quantity="zero">كلمة غُطّيت اليوم</item><item quantity="one">كلمة غُطّيت اليوم</item><item quantity="two">كلمتان غُطّيتا اليوم</item><item quantity="few">كلمات غُطّيت اليوم</item><item quantity="many">كلمة غُطّيت اليوم</item><item quantity="other">كلمة غُطّيت اليوم</item></plurals>
+    <string name="try_it">جرّب ستر</string>
+    <string name="try_hint">اكتب كلمة بذيئة وانظر كيف تُغطّى</string>
+    <string name="words">كلماتي</string>
+    <string name="strict">غطِّ الشتائم الخفيفة أيضًا</string>
+    <string name="strict_text">مثل نداء شخص بالحمار أو الكلب. ويغطّي هذه الكلمات أيضًا حين تُقال بمعناها العادي.</string>
+    <string name="lock">الحماية</string>
+    <string name="lock_pin">رمز الأهل</string>
+    <string name="help">المساعدة</string>
+    <string name="about">عن ستر</string>
+
+    <string name="words_text">يغطّيها ستر حيثما ظهرت. اضغط الشريط لترى الكلمة.</string>
+    <string name="word_hint">كلمة أو عبارة</string>
+    <string name="add">أضف</string>
+    <string name="delete">حذف</string>
+    <string name="covered_word">كلمة مغطّاة. اضغط لإظهارها.</string>
+    <string name="word_too_short">قصيرة جدًا: ستغطّي كلمات عادية</string>
+    <string name="words_note">تبقى كلماتك على هذا الهاتف وحده.</string>
+    <string name="back">رجوع</string>
+
+    <string name="gate_child">ستر محميّ</string>
+    <string name="gate_child_text">إيقافه أو حذفه يحتاج إلى رمز الأهل.</string>
+    <string name="wrong_pin">هذا الرمز غير صحيح.</string>
+    <string name="blocked">محاولات كثيرة. يمكنك المحاولة من جديد بعد:</string>
+    <string name="gate_self">تمهّل قليلًا</string>
+    <string name="gate_self_text">اخترت أن تنتظر قبل إيقاف ستر: %1$s.</string>
+    <string name="gate_waiting">اخترت أن تنتظر قبل إيقاف ستر: %1$s. بقي من المهلة:</string>
+    <string name="start_wait">ابدأ المهلة</string>
+    <string name="keep">أبقِ ستر يعمل</string>
+
+    <string name="channel">توقف ستر</string>
+    <string name="help_text"><b>توقف ستر وحده</b>\nتوقف هواتف شاومي وريدمي وبوكو وبعض الهواتف الأخرى التطبيقات لتوفير البطارية. من معلومات التطبيق شغّل «التشغيل التلقائي» واجعل توفير البطارية «بلا قيود». وفي قائمة التطبيقات الأخيرة اضغط مطوّلًا على ستر واقفله.\n\n<b>تظهر رسالة «إعداد محظور»</b>\nيعرضها أندرويد للتطبيقات التي لم تأتِ من المتجر. افتح معلومات التطبيق، ثم «السماح بالإعدادات المحظورة» من قائمة ⋮ أو من أسفل الصفحة، ثم شغّل ستر من جديد.\n\n<b>ما لا يستطيع ستر تغطيته</b>\nالنص داخل الصور والفيديو، والكلام المسموع. وقد تظهر الكلمة للحظة قبل أن يصل إليها الشريط.\n\n<b>نسيت الرمز</b>\nلا أحد يستطيع استعادته. شغّل الهاتف في الوضع الآمن: لا يعمل ستر هناك ويمكن حذفه. ثم ثبّته من جديد.\n\n<b>ما يستطيع الطفل فعله رغم ذلك</b>\nيجعل ستر إيقافه صعبًا لا مستحيلًا: يمكن تجاوزه بالوضع الآمن أو بكمبيوتر. وأفضل ما يعمل مع حديث طيّب بينكما.\n\n<b>غُطّيت كلمة عادية</b>\nأخبرنا في صفحة المشروع لنصحّحها للجميع.</string>
+    <string name="about_text">ستر تطبيق مجاني بلا إعلانات، وكوده مفتوح للجميع. غايته الستر وصون اللسان: أن يُستر ما لا يليق أن يُرى.\n\n<b>ماذا يقرأ وماذا يحفظ</b>\nيقرأ النص الظاهر على الشاشة ليجد الكلمات البذيئة، ثم ينساه فورًا. ولا يحفظ إلا إعداداتك وكلماتك وعدد ما غطّاه اليوم. وليس له إذن للاتصال بالإنترنت، فلا يستطيع إرسال شيء.\n\n<b>شكر</b>\nفكرة إخفاء الكلمات بخط من مشروع Childsafe لـ Harpal Jadeja. والخطوط: وزيرمتن، وريم كوفي، وIBM Plex Sans Arabic (باسم Satr Text)، والأميري. الرخص موجودة في ملفات التطبيق وفي صفحة المشروع.</string>
+    <string name="code">صفحة المشروع والكود</string>
     <string name="row">%1$s\nأكثر عدد أشرطة معًا %2$d، منها مربعات نص كاملة %3$d، أبطأ فحص %4$d ملّي ثانية</string>
 </resources>
