@@ -1,70 +1,62 @@
-# Satr (ستر)
-
-An Android app that covers swear words in Arabic, Arabizi (`a7a`, `kosomak`) and English with black bars, in most apps.
-It is for parents who want to protect a child, and for teens who don't want to see these words themselves.
-
-![Swear words covered in Arabic, Arabizi and English text](docs/bars.png)
-
-**This is an early test version.** It works on a POCO phone with HyperOS 3. Other phones have not been tried.
-
-## Privacy
-
-Satr uses Android's Accessibility permission to read the text on the screen. That is a powerful permission, so:
-
-- The app has [no permissions](AndroidManifest.xml) besides that one. Without internet permission it cannot send your text anywhere.
-- It saves nothing. The test results it shows are app names and numbers, and they are gone when the app stops.
-- All of the code is here to check.
-
-## Install
-
-Needs Android 13 or newer.
-
-1. Download `Satr.apk` from [Releases](https://github.com/mustafahasan06/satr/releases) and open it on the phone.
-2. Open Satr, tap **Accessibility settings** and turn Satr on.
-3. If Android says "Restricted setting", tap **App info** in Satr, allow restricted settings (in the ⋮ menu or at the bottom
-   of the page), then do step 2 again.
-4. On Xiaomi, Redmi and POCO, also turn on Autostart and set Battery saver to "No restrictions" in **App info**.
-
 <div dir="rtl">
+
+# ستر (Satr)
+
+للقراءة بالإنجليزية: [English](README.en.md)
+
+تطبيق أندرويد يغطّي الكلمات البذيئة بالعربية والعربيزي (`a7a` و`kosomak`) والإنجليزية بأشرطة سوداء في معظم التطبيقات. وهو للأهل الذين يريدون حماية أطفالهم، وللمراهقين الذين لا يريدون رؤية هذه الكلمات.
+
+<img src="docs/bars.png" width="500" alt="كلمات بذيئة مغطّاة في نص عربي وعربيزي وإنجليزي">
+
+**هذه نسخة تجريبية مبكرة.** تعمل على هاتف POCO بنظام HyperOS 3، ولم تُجرَّب على هواتف أخرى بعد.
+
+## الخصوصية
+
+يستخدم ستر إذن «إمكانية الوصول» في أندرويد ليقرأ النص الظاهر على الشاشة. هذا إذن قوي، ولذلك:
+
+- لا يطلب التطبيق [أي إذن آخر](AndroidManifest.xml). وليس له إذن للاتصال بالإنترنت، فلا يستطيع إرسال نصوصك إلى أي مكان.
+- لا يحفظ أي شيء. نتائج التجربة التي يعرضها هي أسماء تطبيقات وأرقام فقط، وتختفي عند توقف التطبيق.
+- الكود كله منشور هنا، ويمكن لأي شخص مراجعته.
 
 ## التثبيت
 
-يغطّي ستر الكلمات البذيئة بالعربية والعربيزي والإنجليزية بأشرطة سوداء في معظم التطبيقات. ليس له إذن للاتصال بالإنترنت ولا يحفظ أي شيء. يحتاج إلى أندرويد 13 أو أحدث.
+يحتاج إلى أندرويد 13 أو أحدث.
 
 1. نزّل `Satr.apk` من [صفحة الإصدارات](https://github.com/mustafahasan06/satr/releases) وافتحه على الهاتف.
 2. افتح ستر، واضغط «إعدادات إمكانية الوصول» وشغّل ستر.
 3. إذا ظهرت رسالة «إعداد محظور»: اضغط «معلومات التطبيق» في ستر، واسمح بالإعدادات المحظورة (من قائمة ⋮ أو أسفل الصفحة)، ثم أعد الخطوة 2.
 4. على أجهزة شاومي وريدمي وبوكو: شغّل أيضًا التشغيل التلقائي واجعل توفير البطارية «بلا قيود» من «معلومات التطبيق».
 
+## ما لا يستطيع فعله
+
+- لا يغطّي النص داخل الصور والفيديو، ولا الكلام المسموع.
+- قد تظهر الكلمة للحظة قبل أن يغطّيها الشريط.
+- يغطّي مربع النص كله إذا لم يحدّد التطبيق الآخر مكان الحروف.
+- لا يوجد رمز سري للأهل بعد، فيستطيع أي شخص يمسك الهاتف إيقافه.
+- لا يغطّي الشتائم التي هي أيضًا كلمات عادية، مثل كلب وحمار.
+- لا يعمل على آيفون، لأن التطبيقات هناك لا تستطيع قراءة التطبيقات الأخرى ولا تغطيتها.
+
+## تعديل الكلمات
+
+الكلمات موجودة في مشروع [satr-font](https://github.com/mustafahasan06/satr-font). يبحث ستر عن كل كلمة في ذلك الخط، فالقائمة واحدة للتطبيق والخط.
+
+## بناء التطبيق
+
+يلزم Python 3.11 أو أحدث، وJDK 17 أو أحدث (و21 للاختبارات). يعمل البناء حاليًا على ويندوز فقط، ولا يحتاج إلى Android SDK. ينزّل البناء الأول نحو 220 ميغابايت من الأدوات المفتوحة المصدر إلى المجلد `tools`.
+
 </div>
-
-## What it can't do
-
-- It can't cover text inside pictures and videos, or anything spoken.
-- A word can show for a moment before its bar appears.
-- It covers a whole text box when an app does not say where its letters are.
-- There is no parent PIN yet, so anyone holding the phone can turn it off.
-- Insults that are also everyday words, such as كلب and حمار, are not covered.
-- It does not work on iPhone, where apps cannot read or cover other apps.
-
-## Change the words
-
-The words live in [satr-font](https://github.com/mustafahasan06/satr-font). Satr looks each word up in that font, so both share one list.
-
-## Build
-
-Needs Python 3.11 and a JDK, both or newer (JDK 21 for the tests). For now it builds on Windows only.
-It does not need the Android SDK. The first build downloads about 220 MB of open-source tools to `tools`.
 
 ```sh
 python build_apk.py
 mvn test
 ```
 
-The first build also makes your own signing key in the folder `.satr` in your home folder. Android refuses an update signed with
-another key, so your own build cannot replace the released app without uninstalling it first.
+<div dir="rtl">
 
-## Credits
+ينشئ البناء الأول أيضًا مفتاح توقيع خاصًا بك في المجلد <code dir="ltr">.satr</code> داخل مجلد المستخدم. يرفض أندرويد أي تحديث موقّع بمفتاح مختلف، لذلك لا تستطيع نسختك أن تحل محل النسخة المنشورة إلا بعد إلغاء تثبيتها.
 
-The app is under the [MIT licence](LICENSE). The font inside it has its own licences:
-see [credits](licenses/credits.txt).
+## المصادر والرخص
+
+التطبيق منشور برخصة [MIT](LICENSE). وللخط الموجود داخله رخصه الخاصة: انظر [المصادر](licenses/credits.txt).
+
+</div>
