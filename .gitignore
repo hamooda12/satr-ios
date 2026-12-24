@@ -1,8 +1,8 @@
 # Downloaded by build_apk.py
-tools/
-build/
+/tools/
+/build/
 # Attached to each release instead
-dist/
+/dist/
 # Signing keys belong in ~/.satr, never here
 *.p12
 *.jks
