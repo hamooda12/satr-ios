@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Satr</string>
+    <string name="about">Satr covers swear words in Arabic, Arabizi and English with black bars, in most apps. To do this it reads the text on the screen. Everything stays on this phone: the app has no internet permission and saves nothing.</string>
+    <string name="on">Satr is ON</string>
+    <string name="off">Satr is OFF</string>
+    <string name="steps">1. Tap “Accessibility settings”, open Satr (it may be under “Downloaded apps”) and turn it on.\n\n2. If Android says “Restricted setting”: tap “App info” here, allow restricted settings (in the ⋮ menu or at the bottom of the page), then do step 1 again.\n\n3. On Xiaomi, Redmi and POCO: in “App info”, also turn on Autostart and set Battery saver to “No restrictions”.</string>
+    <string name="settings">Accessibility settings</string>
+    <string name="info">App info</string>
+    <string name="hint">Type a swear word here to test</string>
+    <string name="stats">Test results since Satr was turned on</string>
+    <string name="row">%1$s\nmost bars at once %2$d, of which whole text boxes %3$d, slowest scan %4$d ms</string>
+</resources>

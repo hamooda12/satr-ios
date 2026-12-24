@@ -1,0 +1,11 @@
+Satr.ttf is built by https://github.com/mustafahasan06/satr-font
+
+Method, English rules and word lists: Childsafe by Harpal Jadeja, MIT (Childsafe-MIT.txt)
+https://github.com/therealharpaljadeja/childsafe
+
+Letters: Vazirmatn, SIL Open Font License 1.1 (OFL.txt)
+https://github.com/rastikerdar/vazirmatn
+
+Word lists: based in part on LDNOOBW by Shutterstock and contributors, CC BY 4.0, with changes
+https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+https://creativecommons.org/licenses/by/4.0/
