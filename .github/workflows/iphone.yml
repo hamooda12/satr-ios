@@ -1,0 +1,58 @@
+# Builds the iPhone app (an IPA without a signature) and tries the extension in Safari on a simulator.
+name: iphone
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 build_ios.py && node --test test/ios.test.mjs
+  ipa:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: python3 build_ios.py && cd ios/app && xcodegen generate
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build 2>&1 | tee build.log | grep -E 'error:|\.swift.*warning:|BUILD'
+      - name: Pack the IPA
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Satr.app Payload/
+          zip -qry Satr.ipa Payload && ls -lh Satr.ipa && unzip -l Satr.ipa
+      - uses: actions/upload-artifact@v7
+        with: { name: Satr-ipa, path: Satr.ipa, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: build-log, path: build.log }
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: python3 build_ios.py && cd ios/app && xcodegen generate
+      - name: Turn it on and look at a page in Safari
+        run: |
+          set -o pipefail
+          python3 -m http.server 8765 --directory ios/app/Test > /dev/null 2>&1 &
+          phone=$(xcrun simctl list devices available | grep -m1 'Pro Max' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$phone" -b | tail -1
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- test 2>&1 | tee test.log | grep -vE '^    (cd|export|/)|^$' | grep -E 'error:|\.swift.*warning:|Test Case|TEST|BUILD|^ +t = '
+      - name: Take out the pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: |
+            shots
+            test.log

@@ -1,0 +1,26 @@
+/* The colours of the Android app: res/values/colors.xml and res/values-night/colors.xml */
+:root { color-scheme: light dark; --ground: #f2f1ed; --raised: #fbfbf9; --ink: #1c2438; --soft: #555d72; --thread: #a3283a; --button: #26365e; --onbutton: #f4f1ea; --field: #7a8194; }
+@media (prefers-color-scheme: dark) {
+  :root { --ground: #11141d; --raised: #1a1f2c; --ink: #ece8df; --soft: #a8aebe; --thread: #e8848c; --button: #ece8df; --onbutton: #1c2747; --field: #7d859a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--ground); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+h1 { margin: 0; padding: 14px 20px; background: #26365e; color: #f4f1ea; font-size: 24px; border-bottom: 3px solid #e4707a; }
+main { padding: 20px; }
+h2 { margin: 28px 0 0; font-size: 19px; }
+p, small { margin: 0; color: var(--soft); font-size: 15px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.row span, .row small { display: block; }
+.row input { flex: none; width: 24px; height: 24px; accent-color: var(--button); }
+.row input:where([switch]) { width: auto; height: auto; }
+form { display: flex; gap: 8px; margin-top: 12px; }
+#word { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--raised); color: inherit; font: inherit; }
+[dir=rtl] #word:placeholder-shown { direction: rtl; }  /* dir=auto takes an empty field for English */
+button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--button); color: var(--onbutton); font: inherit; }
+:focus-visible { outline: 2px solid var(--thread); outline-offset: 2px; }
+#error { color: var(--thread); }
+ul { margin: 8px 0 16px; padding: 0; list-style: none; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+li .word { min-width: 0; padding: 0 12px; overflow-wrap: anywhere; background: #26365e; color: transparent; text-align: start; }
+li .word.open { background: none; color: var(--ink); }
+li .delete { flex: none; background: none; color: var(--thread); }

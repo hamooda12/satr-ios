@@ -3,6 +3,9 @@
 /build/
 # Attached to each release instead
 /dist/
+# Made by XcodeGen from ios/app/project.yml
+/ios/app/Generated/
+/ios/app/*.xcodeproj/
 # Signing keys belong in ~/.satr, never here
 *.p12
 *.jks

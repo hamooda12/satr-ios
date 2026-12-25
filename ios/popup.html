@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="popup.css">
+<title>Satr</title>
+<h1 data-text="app_name"></h1>
+<main>
+  <label class="row">
+    <span><b data-text="strict"></b><small id="strict_text" data-text="strict_text"></small></span>
+    <input id="strict" type="checkbox" switch aria-describedby="strict_text">
+  </label>
+  <h2 data-text="words"></h2>
+  <p data-text="words_text"></p>
+  <form>
+    <input id="word" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="error">
+    <button data-text="add"></button>
+  </form>
+  <p id="error" role="alert"></p>
+  <ul id="own"></ul>
+  <p data-text="words_note"></p>
+</main>
+<script src="popup.js"></script>

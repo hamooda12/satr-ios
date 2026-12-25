@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Satr test</title>
+<style>body { font: 34px/1.8 sans-serif; margin: 24px; background: #fff; color: #000 }</style>
+<p>good shit morning</p>
+<p dir="rtl">صباح كس الخير</p>
+<p dir="rtl">مرحبا يا زلمة</p>
+<p id="list">waiting</p>
+<script>  // the highlights belong to the page, so it can say what the extension covered
+  setInterval(() => {
+    const words = [...CSS.highlights.get("satr") ?? []].map(r => r.startContainer.data.slice(r.startOffset, r.endOffset));
+    document.getElementById("list").textContent = `covered ${words.length}`;
+  }, 200);
+</script>

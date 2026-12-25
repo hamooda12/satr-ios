@@ -1,0 +1,17 @@
+"name" = "Satr";
+"on" = "Satr is on";
+"off" = "Satr is off";
+"off_text" = "Nothing is covered right now.";
+"about" = "Covers swear words in Safari. Nothing leaves this phone.";
+"turn_on" = "Turn on Satr";
+"step_open" = "Tap the button, then turn on “Allow Extension”.";
+"step_path" = "Open Settings › Safari › Extensions › Satr, then turn on “Allow Extension”.";
+"step_sites" = "On the same page, under “Permissions”, set all websites to “Allow”.";
+"words" = "My words and mild insults";
+"words_text" = "In Safari, open the page menu next to the address and choose Satr.";
+"limits" = "In Safari only";
+"limits_text" = "An iPhone does not let one app read or cover another.";
+"signature" = "The signature";
+"signature_text %@" = "Satr works until %@. The computer has to renew it before then.";
+"remind" = "Check that Satr was renewed";
+"remind_text" = "Turn on the computer on the same Wi-Fi, then open Satr to see the new date.";
