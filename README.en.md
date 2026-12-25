@@ -2,7 +2,7 @@
 
 [العربية](README.md)
 
-An Android app that covers swear words in Arabic, Arabizi (`a7a`, `kosomak`) and English with a strip of cloth, in most apps.
+An Android app that covers swear words in Arabic, Arabizi and English with a strip of cloth, in most apps.
 It is for parents who want to protect a child, and for teens who don't want to see these words themselves.
 Satr means a curtain: covering what should not be seen.
 
