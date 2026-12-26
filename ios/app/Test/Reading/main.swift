@@ -70,7 +70,7 @@ func judge(_ image: CGImage, _ region: CGRect, _ name: String) {
         let box = CGRect(x: x - region.minX - 1, y: y - region.minY - 1, width: 2, height: 2)
         let c = picture.crop(box).flatMap { Picture($0, 1, 1) }?.colour(of: CGRect(x: 0, y: 0, width: 1, height: 1)) ?? 0
         return [0x7D2230, 0x26365E, 0xC9A24A].contains { colour in
-            [16, 8, 0].allSatisfy { abs((c >> $0 & 255) - (colour >> $0 & 255)) < 60 } }
+            [16, 8, 0].allSatisfy { abs((c >> $0 & 255) - (colour >> $0 & 255)) < 25 } }
     }
     for (word, box) in expected {
         let hit = (1..<20).filter { isCarpet(box.minX + box.width * CGFloat($0) / 20, box.midY) }.count

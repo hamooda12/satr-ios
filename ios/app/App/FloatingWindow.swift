@@ -3,15 +3,15 @@ import SwiftUI
 
 /// A picture in picture window, the only thing that an iPhone app can show above others. It cannot be touched, and iOS places it.
 @MainActor
-final class FloatingWindow: NSObject, AVPictureInPictureControllerDelegate {
+final class FloatingWindow: NSObject, @preconcurrency AVPictureInPictureControllerDelegate {
     /// Ways to keep the picture out of what the app captures. If one works, the window can show what is under it. Which one does, only a real iPhone tells.
-    enum Veil: String, CaseIterable { case none, video, mask, field }
+    enum Veil: String, CaseIterable { case plain, video, mask, field }
 
     static var isSupported: Bool { AVPictureInPictureController.isPictureInPictureSupported() }
 
     let source = UIView()  // the place in the app where the window comes from
     var closed: () -> Void = {}
-    private(set) var veil = Veil.none
+    private(set) var veil = Veil.plain
     private let content = AVPictureInPictureVideoCallViewController(), pane = Pane()
     private var controller: AVPictureInPictureController?
     private var failure: Error?

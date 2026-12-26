@@ -41,7 +41,7 @@ final class Reader {
                 guard let range = Range(NSRange(location: pair[0], length: pair[1] - pair[0]), in: text.string),
                       let box = try? text.boundingBox(for: range)?.boundingBox else { continue }
                 let mark = CGRect(x: box.minX * size.width, y: (1 - box.maxY) * size.height, width: box.width * size.width, height: box.height * size.height)
-                result.marks.append(mark.insetBy(dx: -mark.height * 0.15, dy: 0))  // the box often cuts the first letter
+                result.marks.append(mark.insetBy(dx: -mark.height * 0.15, dy: -mark.height * 0.15))  // the box often cuts the first letter, or the tips
             }
         }
         return result

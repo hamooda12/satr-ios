@@ -61,6 +61,12 @@ A free signature lasts 7 days. Sideloadly renews it by itself while the computer
 
 This way has been tested in Safari on an iOS 26 simulator, in Arabic and English, and not on a real iPhone yet.
 
+### A window over every app (trial, from iOS 27)
+
+The Satr app has a button "Open the window". Once you allow it, Satr captures the screen, reads it on the phone with Apple's text recognition, and shows it in a floating window with the words covered. It stores and sends nothing.
+
+An iPhone lets an app draw over another one only in a window like this. So Satr first tests whether your phone lets the window show what is under it: then the carpet is where the word is. If not, the window shows the text next to it. Your own words do not work in it yet, and it has not been tested on a real iPhone.
+
 ### One file with the Userscripts app, nothing to renew
 
 1. Install the free app [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) from the App Store and open it once.
@@ -83,7 +89,7 @@ It does not cover what you type in ordinary text boxes, a word split between two
 - The PIN makes it hard to turn Satr off, not impossible: safe mode or a computer gets around it. It works best together with a good talk.
 - Nobody can recover the PIN. If you forget it, start the phone in safe mode, remove Satr and install it again.
 - No list has every swear word. If one is missing, or an ordinary word is covered, please [report it](https://github.com/mustafahasan06/satr/issues).
-- On iPhone it works in Safari only, because apps there cannot read or cover other apps.
+- On iPhone it covers the words where they are in Safari only. For other apps there is [a window, as a trial](#a-window-over-every-app-trial-from-ios-27).
 
 ## Change the words
 
@@ -105,7 +111,7 @@ node --test test/ios.test.mjs
 
 The tests save a picture of every screen in `build/screens`.
 
-The iPhone app needs Xcode, so GitHub builds it on every push (`.github/workflows/iphone.yml`) and tries it in Safari on a simulator. On a Mac: `python3 build_ios.py`, then `xcodegen generate` in `ios/app`.
+The iPhone app needs Xcode, so GitHub builds it on every push (`.github/workflows/iphone.yml`) and tries it in Safari on a simulator. It tries the reading and the window on a drawn screen, because a simulator cannot capture its own. It needs Xcode 27. On a Mac: `python3 build_ios.py`, then `xcodegen generate` in `ios/app`.
 `dist/satr-safari.zip` is the extension alone, for [Apple's packager](https://developer.apple.com/documentation/safariservices/packaging-and-distributing-safari-web-extensions-with-app-store-connect) in the paid program.
 
 The first build also makes your own signing key in the folder `.satr` in your home folder. Android refuses an update signed with

@@ -39,7 +39,7 @@ final class Trial: ObservableObject {
             screen.isTesting = true
             let veil = try await test(follower)
             screen.isTesting = false
-            window.show(nil, veil: veil ?? .none)
+            window.show(nil, veil: veil ?? .plain)
             follower.place = veil == nil ? .beside : .under
             follower.start()
             state = veil == nil ? .beside : .under
@@ -74,7 +74,7 @@ final class Trial: ObservableObject {
     /// While the app is green all over, looks at what the capture shows in the place of the window: the window's own colour, or the green behind it.
     private func test(_ follower: Follower) async throws -> FloatingWindow.Veil? {
         let own = Self.own.image
-        window.show(own, veil: FloatingWindow.Veil.none)
+        window.show(own, veil: .plain)
         var place: CGRect?, picture: Picture?
         for _ in 0..<40 {
             try await wait(100)
@@ -102,12 +102,12 @@ final class Trial: ObservableObject {
         window.show(nil)
         _ = try await look("empty")
         var best: FloatingWindow.Veil?
-        for veil in FloatingWindow.Veil.allCases where veil != .none {
+        for veil in FloatingWindow.Veil.allCases where veil != .plain {
             window.show(own, veil: veil)
             if try await look(veil.rawValue), best == nil { best = veil }
         }
         // How long does it take to fold the window, look under it, and open it again?
-        window.show(own, veil: FloatingWindow.Veil.none)
+        window.show(own, veil: .plain)
         try await wait(300)
         for flat in [true, false] {
             let start = Date()
