@@ -1,0 +1,137 @@
+// Tries the reading and the covering on a Mac, with a drawn chat in place of the screen of the iPhone:
+// swiftc -O ios/app/App/Reader.swift ios/app/App/Follower.swift ios/app/Test/Reading/main.swift -o reading && ./reading dist/app/words.js
+import AppKit
+import UniformTypeIdentifiers
+
+setvbuf(stdout, nil, _IONBF, 0)
+let size = CGSize(width: 1284, height: 2778)
+let chat: [(text: String, word: String?)] = [
+    ("كيفك يا زلمة شو الأخبار", nil), ("الحمد لله تمام، وينك اليوم؟", nil), ("كس امك على هالحكي", "كس"), ("كنت نايم والله", nil),
+    ("يا ابن الشرموطة خلص", "الشرموطة"), ("what the fuck bro", "fuck"), ("بحكي معك بكرا إن شاء الله", nil), ("منيوك هالشب مش طبيعي", "منيوك"),
+    ("طيب خلينا نطلع نتعشى", nil), ("بلا خرا هسا تعال", "خرا"), ("ok see you at the class", nil), ("this is bullshit", "bullshit"), ("تصبح على خير", nil)]
+var places: [(word: String, box: CGRect)] = []
+
+/// The chat as WhatsApp shows it at the usual text size, with the border of the window over it.
+func screen(scroll: CGFloat, window: CGRect?) -> CVPixelBuffer {
+    var buffer: CVPixelBuffer?
+    CVPixelBufferCreate(nil, Int(size.width), Int(size.height), kCVPixelFormatType_32BGRA,
+                        [kCVPixelBufferIOSurfacePropertiesKey: [:], kCVPixelBufferCGImageCompatibilityKey: true] as CFDictionary, &buffer)
+    CVPixelBufferLockBaseAddress(buffer!, [])
+    let context = CGContext(data: CVPixelBufferGetBaseAddress(buffer!), width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
+                            bytesPerRow: CVPixelBufferGetBytesPerRow(buffer!), space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                            bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
+    context.setFillColor(.hex(0x0B141A))
+    context.fill(CGRect(origin: .zero, size: size))
+    places = []
+    for (n, line) in chat.enumerated() {
+        let text = NSMutableAttributedString(string: line.text, attributes: [.font: NSFont.systemFont(ofSize: 51), .foregroundColor: NSColor(white: 0.93, alpha: 1)])
+        let drawn = CTLineCreateWithAttributedString(text), wide = CTLineGetTypographicBounds(drawn, nil, nil, nil)
+        let middle = 420 + CGFloat(n) * 156 - scroll, left = n % 2 == 0 ? 60 : size.width - 60 - wide - 60
+        context.setFillColor(.hex(n % 2 == 0 ? 0x202C33 : 0x005C4B))
+        context.addPath(CGPath(roundedRect: CGRect(x: left - 30, y: size.height - middle - 60, width: wide + 60, height: 120), cornerWidth: 36, cornerHeight: 36, transform: nil))
+        context.fillPath()
+        context.textPosition = CGPoint(x: left, y: size.height - middle - 16)
+        CTLineDraw(drawn, context)
+        if let word = line.word {
+            let range = (line.text as NSString).range(of: word)
+            let ends = [range.location, range.location + range.length].map { CTLineGetOffsetForStringIndex(drawn, $0, nil) }.sorted()
+            places.append((word, CGRect(x: left + ends[0], y: middle - 30, width: ends[1] - ends[0], height: 60)))
+        }
+    }
+    if let window {
+        context.setStrokeColor(.hex(Picture.border))
+        context.setLineWidth(9)
+        context.addPath(CGPath(roundedRect: CGRect(x: window.minX, y: size.height - window.maxY, width: window.width, height: window.height).insetBy(dx: 4.5, dy: 4.5),
+                               cornerWidth: 40, cornerHeight: 40, transform: nil))
+        context.strokePath()
+    }
+    CVPixelBufferUnlockBaseAddress(buffer!, [])
+    return buffer!
+}
+
+var failures = 0
+func check(_ good: Bool, _ what: String) {
+    print(good ? "ok  " : "BAD ", what)
+    if !good { failures += 1 }
+}
+
+func save(_ image: CGImage, _ name: String) {
+    let file = CGImageDestinationCreateWithURL(URL(fileURLWithPath: "\(name).png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(file, image, nil)
+    CGImageDestinationFinalize(file)
+}
+
+/// Each bad word in the region has to be under a carpet, and nothing else.
+func judge(_ image: CGImage, _ region: CGRect, _ name: String) {
+    save(image, name)
+    guard let picture = Picture(image, image.width, image.height) else { return check(false, "\(name): no picture") }
+    let expected = places.filter { region.insetBy(dx: 0, dy: 20).contains($0.box) }
+    func isCarpet(_ x: CGFloat, _ y: CGFloat) -> Bool {
+        let box = CGRect(x: x - region.minX - 1, y: y - region.minY - 1, width: 2, height: 2)
+        let c = picture.crop(box).flatMap { Picture($0, 1, 1) }?.colour(of: CGRect(x: 0, y: 0, width: 1, height: 1)) ?? 0
+        return [0x7D2230, 0x26365E, 0xC9A24A].contains { colour in
+            [16, 8, 0].allSatisfy { abs((c >> $0 & 255) - (colour >> $0 & 255)) < 60 } }
+    }
+    for (word, box) in expected {
+        let hit = (1..<20).filter { isCarpet(box.minX + box.width * CGFloat($0) / 20, box.midY) }.count
+        check(hit >= 18, "\(name): \(word) is covered, \(hit) of 19 places")
+    }
+    var carpets = 0
+    for (n, line) in chat.enumerated() where line.word == nil {
+        let y = 420 + CGFloat(n) * 156 - scroll
+        if region.minY + 40 < y, y < region.maxY - 40 { carpets += stride(from: region.minX + 20, to: region.maxX - 20, by: 6).filter { isCarpet($0, y) }.count > 12 ? 1 : 0 }
+    }
+    check(carpets == 0, "\(name): nothing else is covered")
+    print("     \(expected.count) words were in it")
+}
+
+var scroll: CGFloat = 0
+guard let reader = Reader(words: URL(fileURLWithPath: CommandLine.arguments[1])) else { fatalError("no words") }
+let window = CGRect(x: 30, y: 640, width: 1224, height: 918)
+var shown: [CGImage] = []
+
+for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
+    let follower = Follower(reader: reader) { shown.append($0) }
+    follower.place = place
+    shown = []; scroll = 0
+    follower.feed(screen(scroll: scroll, window: window))
+    let found = Picture(screen(scroll: 0, window: window))!.window()
+    check(found.map { abs($0.minX - window.minX) <= 6 && abs($0.minY - window.minY) <= 6 && abs($0.maxX - window.maxX) <= 6 && abs($0.maxY - window.maxY) <= 6 } == true, "\(name): the window is found at \(found ?? .null)")
+    let region = place == .under ? found! : Picture(screen(scroll: 0, window: window))!.beside(found!)
+    follower.step(at: 0)
+    check(shown.count == 1 && shown[0].width == 64, "\(name): blurred first")
+    follower.step(at: 0.1)
+    check(shown.count == 1, "\(name): waits until the screen is still")
+    follower.step(at: 0.3)
+    check(shown.count == 2, "\(name): then shown")
+    judge(shown.last!, region, "\(name)-1")
+    follower.feed(screen(scroll: 0, window: window))
+    follower.step(at: 0.4)
+    check(shown.count == 2, "\(name): the same screen is not read again")
+
+    scroll = 420
+    follower.feed(screen(scroll: scroll, window: window))
+    follower.step(at: 0.5)
+    check(shown.count == 3 && shown[2].width == 64, "\(name): blurred when it moves")
+    follower.step(at: 0.8)
+    judge(shown.last!, region, "\(name)-2")
+
+    // It moves on while it is being read: what was read may not be shown any more.
+    scroll = 560
+    follower.feed(screen(scroll: scroll, window: window))
+    follower.step(at: 0.9)
+    let later = screen(scroll: 700, window: window)
+    DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { follower.feed(later) }
+    let before = shown.count
+    follower.step(at: 1.2)
+    check(shown.count == before + 1 && shown.last!.width == 64, "\(name): a screen that moved on is blurred, not shown")
+
+    follower.feed(screen(scroll: 0, window: nil))
+    let count = shown.count
+    follower.step(at: 1.25)
+    check(shown.count == count, "\(name): no window, nothing to do")
+    for line in follower.report { print("    ", line) }
+}
+
+print(failures == 0 ? "RESULT all good" : "RESULT \(failures) bad")
+exit(failures == 0 ? 0 : 1)

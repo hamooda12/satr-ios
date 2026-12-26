@@ -11,8 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 build_ios.py && node --test test/ios.test.mjs
-  ipa:
+  reading:
     runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 build_ios.py && swiftc -O ios/app/App/Reader.swift ios/app/App/Follower.swift ios/app/Test/Reading/main.swift -o reading && ./reading dist/app/words.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: reading, path: "*.png" }
+  ipa:
+    runs-on: xcode-27  # the capture of the screen is new in iOS 27
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen
@@ -61,7 +70,7 @@ jobs:
         run: |
           set -o pipefail
           python3 -m http.server 8765 --directory ios/app/Test > /dev/null 2>&1 &
-          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult \
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult -only-testing:SatrTest/SafariTest \
             ARCHS=arm64 CODE_SIGN_IDENTITY=- test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|RESULT|s (Tap|Type|Open) '
       - name: What the app and Safari said
         if: always()
@@ -77,3 +86,36 @@ jobs:
             shots
             test.log
             app.log
+
+  window:  # on an iPad, because the simulator of the iPhone has no floating window
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: python3 build_ios.py && cd ios/app && xcodegen generate
+      - name: Build, while the simulator starts
+        run: |
+          set -o pipefail
+          pad=$(xcrun simctl list devices available | grep -m1 'iPad mini' | grep -oE '[0-9A-F-]{36}')
+          echo "pad=$pad" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$pad" -b > /dev/null &
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$pad" -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- TARGETED_DEVICE_FAMILY=1,2 \
+            build-for-testing 2>&1 | grep -E 'error:|\.swift.*warning:|BUILD'
+          wait
+      - name: Open the window and go to the home screen
+        timeout-minutes: 6
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$pad" -derivedDataPath build -resultBundlePath test.xcresult -only-testing:SatrTest/WindowTest \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- TARGETED_DEVICE_FAMILY=1,2 test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|RESULT|s (Tap|Type|Open) '
+      - name: Take out the pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-window
+          path: |
+            shots
+            test.log

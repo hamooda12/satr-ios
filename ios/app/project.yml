@@ -21,6 +21,7 @@ targets:
     sources:
       - App
       - ../../dist/app/Assets.xcassets
+      - { path: ../../dist/app/words.js, buildPhase: resources }
       - { path: ../../res/font/head.ttf, buildPhase: resources }
     dependencies: [{ target: SatrSafari }]
     info:
@@ -35,6 +36,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [head.ttf]
         ITSAppUsesNonExemptEncryption: false
+        NSScreenCaptureUsageDescription: Satr reads the words on the screen to cover them. Nothing leaves this phone.
+        UIBackgroundModes: [screen-capture, audio]  # audio is what iOS asks for a floating window
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.satr.ios
@@ -61,7 +64,7 @@ targets:
   SatrTest:
     type: bundle.ui-testing
     platform: iOS
-    sources: [Test]
+    sources: [{ path: Test, excludes: [Reading] }]
     dependencies: [{ target: Satr }]
     settings:
       base:

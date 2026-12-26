@@ -123,6 +123,7 @@ def main():
     shutil.rmtree(app, ignore_errors=True)
     image = {"filename": "icon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}
     files = {**{f"extension/{name}": content for name, content in files.items()},
+             "words.js": "var find = " + script("return finder(LISTS, false, []);"),  # for the window over other apps
              "Assets.xcassets/AppIcon.appiconset/icon.png": files["icon-1024.png"],
              "Assets.xcassets/AppIcon.appiconset/Contents.json": json.dumps({"images": [image], "info": {"author": "xcode", "version": 1}})}
     for name, content in files.items():

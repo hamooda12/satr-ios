@@ -15,3 +15,12 @@
 "signature_text %@" = "Satr works until %@. The computer has to renew it before then.";
 "remind" = "Check that Satr was renewed";
 "remind_text" = "Turn on the computer on the same Wi-Fi, then open Satr to see the new date.";
+"window" = "Over every app (trial)";
+"window_text" = "A floating window that reads the screen in any app and shows the text with the swear words covered. Nothing is stored or leaves this phone.";
+"window_open" = "Open the window";
+"window_close" = "Close the window";
+"window_testing" = "One moment, Satr is testing the window…";
+"window_under" = "Ready. Open WhatsApp and drag the window over the text. It shows what is under it, covered.";
+"window_beside" = "Ready. Open WhatsApp and leave the window at the top. It shows the text below it, covered.";
+"window_problem %@" = "It did not work: %@";
+"window_share" = "Send the report";

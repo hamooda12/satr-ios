@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Satr";
+"NSScreenCaptureUsageDescription" = "Satr reads the words on the screen to cover them. Nothing leaves this phone.";

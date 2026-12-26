@@ -6,7 +6,7 @@ struct SatrApp: App {
     var body: some Scene { WindowGroup { Home() } }
 }
 
-/// The app only carries the extension: it shows whether Safari uses it, and leads to the switch.
+/// The app carries the extension: it shows whether Safari uses it, and leads to the switch. From iOS 27 it also has the window over other apps.
 struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var on: Bool?  // nil when Safari does not say: before iOS 26.2
@@ -43,7 +43,7 @@ struct Home: View {
                         step(2, "step_sites")
                     }
                     line("words", "words_text")
-                    line("limits", "limits_text")
+                    if Trial.isSupported { TrialView() } else { line("limits", "limits_text") }
                     if let expires { line("signature", "signature_text \(expires.formatted(date: .abbreviated, time: .shortened))") }
                 }
                 .padding(20)
