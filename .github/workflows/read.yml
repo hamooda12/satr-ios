@@ -14,10 +14,10 @@ jobs:
           cp -R "$F/ScreenCaptureKit.framework/Headers" out/sck
           cp "$F"/AVKit.framework/Headers/AVPictureInPicture*.h out/
           cp "$F"/AVFoundation.framework/Headers/AVSampleBufferDisplayLayer.h "$F"/AVFoundation.framework/Headers/AVSampleBufferVideoRenderer.h out/ || true
-          grep -rniE 'captur|sharingType|screenshot|recording' "$F/UIKit.framework/Headers" "$F/QuartzCore.framework/Headers" "$F/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/arm64-apple-ios.swiftinterface" "$F/SwiftUI.framework/Modules/SwiftUI.swiftmodule/arm64-apple-ios.swiftinterface" | sed "s#$F/##" > out/capture.txt || true
+          grep -rniE 'captur|sharingType|screenshot|recording' "$F/UIKit.framework/Headers" "$F/QuartzCore.framework/Headers" "$F/SwiftUICore.framework" "$F/SwiftUI.framework" | sed "s#$F/##" > out/capture.txt || true
           grep -rlE '27\.0' "$F/AVKit.framework/Headers" "$F/UIKit.framework/Headers" | sed "s#$F/##" > out/new.txt || true
           find "$SDK" -path '*ScreenCaptureKit*' -name '*.swiftinterface' -exec cp {} out/ \; || true
           xcrun simctl list devices available > out/devices.txt
-          grep -n "" /dev/null; ls "$F" | grep -iE 'overlay|assist|access|vision|screen' || true
+          ls "$F" | grep -iE 'overlay|assist|access|vision|screen' || true
       - uses: actions/upload-artifact@v7
         with: { name: headers, path: out }
