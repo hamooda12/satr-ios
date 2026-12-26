@@ -1,16 +1,23 @@
-# A trial: can Apple's text recognition find the words in a picture of a chat?
-name: read
+# A look at the iOS 27 headers: what may an app do with the screen, and with a floating window?
+name: headers
 on: push
 permissions: { contents: read }
 jobs:
-  read:
-    strategy:
-      fail-fast: false
-      matrix: { system: [xcode-27, macos-26] }
-    runs-on: ${{ matrix.system }}
+  headers:
+    runs-on: xcode-27
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - run: sw_vers && swiftc -O read.swift -o read && ./read pics
+      - run: |
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path); echo "$SDK"
+          mkdir out; F="$SDK/System/Library/Frameworks"
+          cp -R "$F/ScreenCaptureKit.framework/Headers" out/sck
+          cp "$F"/AVKit.framework/Headers/AVPictureInPicture*.h out/
+          cp "$F"/AVFoundation.framework/Headers/AVSampleBufferDisplayLayer.h "$F"/AVFoundation.framework/Headers/AVSampleBufferVideoRenderer.h out/ || true
+          grep -rniE 'captur|sharingType|screenshot|recording' "$F/UIKit.framework/Headers" "$F/QuartzCore.framework/Headers" "$F/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/arm64-apple-ios.swiftinterface" "$F/SwiftUI.framework/Modules/SwiftUI.swiftmodule/arm64-apple-ios.swiftinterface" | sed "s#$F/##" > out/capture.txt || true
+          grep -rlE '27\.0' "$F/AVKit.framework/Headers" "$F/UIKit.framework/Headers" | sed "s#$F/##" > out/new.txt || true
+          find "$SDK" -path '*ScreenCaptureKit*' -name '*.swiftinterface' -exec cp {} out/ \; || true
+          xcrun simctl list devices available > out/devices.txt
+          grep -n "" /dev/null; ls "$F" | grep -iE 'overlay|assist|access|vision|screen' || true
       - uses: actions/upload-artifact@v7
-        with: { name: "read-${{ matrix.system }}", path: read.json }
+        with: { name: headers, path: out }
