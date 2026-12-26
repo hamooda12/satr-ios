@@ -321,10 +321,20 @@ function start(prepare) {
   CSS.highlights.set("satr", cloth);
   let find = null, walker = null, waiting = false;
 
-  // Safari never paints a range that was added while its text was hidden, as in a closed menu. So add it again once its box
-  // has a size. This is called before the page is painted, and also for boxes that were never hidden.
+  // Safari must not get a range whose text is hidden, as in a closed menu: it would paint every picture of the page instead, and
+  // not the text when that is shown later. So such a range waits until its box has a size, which is before the page is painted.
+  const probe = document.createRange();
+  const shown = node => {
+    probe.selectNodeContents(node);
+    return probe.getClientRects().length > 0;
+  };
   const again = box => {
-    for (const node of boxes.get(box) ?? []) for (const r of drawn.get(node) ?? []) if (cloth.delete(r)) cloth.add(r);
+    const nodes = boxes.get(box) ?? [];
+    for (const node of nodes) if (shown(node)) {
+      nodes.delete(node);
+      for (const r of drawn.get(node) ?? []) cloth.add(r);
+    }
+    if (nodes.size) return;
     boxes.delete(box);
     sized.unobserve(box);
     seen.unobserve(box);
@@ -341,14 +351,16 @@ function start(prepare) {
     const found = (find ??= prepare())(node.data);  // many frames have no text at all: they never load the lists
     if (!found.length) return;
     const ranges = found.map(([from, to]) => new StaticRange({ startContainer: node, startOffset: from, endContainer: node, endOffset: to }));
-    for (const r of ranges) cloth.add(r);
     drawn.set(node, ranges);
-    let box = parent, display;
-    while (/^(inline|contents)$/.test(display = getComputedStyle(box).display) && box.parentElement) box = box.parentElement;  // these have no size
-    if (!boxes.has(box)) boxes.set(box, new Set());
-    boxes.get(box).add(node);
-    sized.observe(box);
-    if (display === "none") seen.observe(box);
+    if (shown(node)) for (const r of ranges) cloth.add(r);
+    else {
+      let box = parent, display;
+      while (/^(inline|contents)$/.test(display = getComputedStyle(box).display) && box.parentElement) box = box.parentElement;  // these have no size
+      if (!boxes.has(box)) boxes.set(box, new Set());
+      boxes.get(box).add(node);
+      sized.observe(box);
+      if (display === "none") seen.observe(box);
+    }
     // Safari does not paint highlights on text that cannot be selected (WebKit bug 278455).
     const style = getComputedStyle(parent), set = (name, value) => parent.style.setProperty(name, value, "important");
     if (style.webkitUserSelect === "none") set("-webkit-user-select", "text");
