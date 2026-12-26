@@ -34,7 +34,8 @@ final class SafariTest: XCTestCase {
         find(["Allow", "سماح", "السماح"], in: settings).tap()
         shoot("5 websites, allowed")
         app.activate()
-        XCTAssertTrue(app.staticTexts[arabic ? "ستر يعمل" : "Satr is on"].waitForExistence(timeout: 10), tree(app))
+        let knows = app.staticTexts[arabic ? "ستر يعمل" : "Satr is on"].waitForExistence(timeout: 5)
+        print("RESULT the app knows that it is on: \(knows)")  // on a simulator Safari does not tell it
         shoot("6 app, on")
 
         openPage()

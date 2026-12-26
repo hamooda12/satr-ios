@@ -46,11 +46,13 @@ jobs:
           set -o pipefail
           phone=$(xcrun simctl list devices available | grep -m1 'Pro Max' | grep -oE '[0-9A-F-]{36}')
           echo "phone=$phone" >> "$GITHUB_ENV"
-          settings="$HOME/Library/Developer/CoreSimulator/Devices/$phone/data/Library/Preferences/.GlobalPreferences.plist"
-          mkdir -p "$(dirname "$settings")"
-          defaults write "$settings" AppleLanguages -array ${{ matrix.language }}
-          defaults write "$settings" AppleLocale ${{ matrix.language }}
-          xcrun simctl bootstatus "$phone" -b > /dev/null &
+          {
+            xcrun simctl bootstatus "$phone" -b
+            if [ ${{ matrix.language }} != en ]; then
+              xcrun simctl spawn "$phone" defaults write -g AppleLanguages -array ${{ matrix.language }}
+              xcrun simctl shutdown "$phone" && xcrun simctl bootstatus "$phone" -b
+            fi
+          } > /dev/null &
           xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- \
             build-for-testing 2>&1 | grep -E 'error:|\.swift.*warning:|BUILD'
           wait
@@ -60,10 +62,10 @@ jobs:
           set -o pipefail
           python3 -m http.server 8765 --directory ios/app/Test > /dev/null 2>&1 &
           xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult \
-            ARCHS=arm64 CODE_SIGN_IDENTITY=- test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|s (Tap|Type|Open) '
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|RESULT|s (Tap|Type|Open) '
       - name: What the app and Safari said
-        if: failure()
-        run: xcrun simctl spawn "$phone" log show --last 6m --style compact --predicate 'process == "Satr" OR eventMessage CONTAINS "app.satr"' | tail -80 | tee app.log
+        if: always()
+        run: xcrun simctl spawn "$phone" log show --last 6m --style compact --predicate 'process == "Satr" AND (eventMessage BEGINSWITH "Satr:" OR subsystem CONTAINS[c] "safari")' | tail -60 | tee app.log
       - name: Take out the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots

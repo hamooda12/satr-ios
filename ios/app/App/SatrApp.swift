@@ -10,7 +10,7 @@ struct SatrApp: App {
 struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var on: Bool?  // nil when Safari does not say: before iOS 26.2
-    @State private var stuck = false  // the button could not open the settings: Safari sometimes refuses (Apple knows it as FB21458882)
+    @State private var stuck = false  // the button did not open the settings
     private let expires = Signature.expires
 
     /// Read from the app itself, because the tool that signs the app may change it.
@@ -33,7 +33,7 @@ struct Home: View {
                     if on != true {
                         if #available(iOS 26.2, *), !stuck {
                             step(1, "step_open")
-                            Button { Task { await open() } } label: {
+                            Button(action: open) {
                                 Text("turn_on").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 50)
                                     .background(Color.button, in: .rect(cornerRadius: 8)).foregroundStyle(Color.onButton)
                             }
@@ -68,10 +68,11 @@ struct Home: View {
     }
 
     @available(iOS 26.2, *)
-    private func open() async {
-        do { try await SFSafariSettings.openExtensionsSettings(forIdentifiers: [Self.safari]) } catch {
-            NSLog("Satr: settings of %@ did not open: %@", Self.safari, "\(error)")
-            stuck = true
+    private func open() {
+        SFSafariSettings.openExtensionsSettings(forIdentifiers: [Self.safari]) { NSLog("Satr: settings of %@: %@", Self.safari, "\(String(describing: $0))") }
+        Task {  // Safari sometimes refuses (Apple knows it as FB21458882) or never answers, so look whether the settings came
+            try? await Task.sleep(for: .seconds(3))
+            stuck = UIApplication.shared.applicationState == .active
         }
     }
 
