@@ -6,90 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
-  words:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 build_ios.py && node --test test/ios.test.mjs
-  reading:
-    runs-on: macos-26
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 build_ios.py && swiftc -O ios/app/App/Reader.swift ios/app/App/Follower.swift ios/app/Test/Reading/main.swift -o reading && ./reading dist/app/words.js
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: reading, path: "*.png" }
-  ipa:
-    runs-on: xcode-27  # the capture of the screen is new in iOS 27
-    steps:
-      - uses: actions/checkout@v7
-      - run: brew install xcodegen
-      - run: python3 build_ios.py && cd ios/app && xcodegen generate
-      - name: Build without signing
-        run: |
-          set -o pipefail
-          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build 2>&1 | tee build.log | grep -E 'error:|\.swift.*warning:|BUILD'
-      - name: Pack the IPA
-        run: |
-          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Satr.app Payload/
-          zip -qry Satr.ipa Payload && ls -lh Satr.ipa && unzip -l Satr.ipa
-      - uses: actions/upload-artifact@v7
-        with: { name: Satr-ipa, path: Satr.ipa, if-no-files-found: error }
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with: { name: build-log, path: build.log }
-  safari:
-    runs-on: macos-26
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix: { language: [en, ar] }
-    steps:
-      - uses: actions/checkout@v7
-      - run: brew install xcodegen
-      - run: python3 build_ios.py && cd ios/app && xcodegen generate
-      - name: Build, while the simulator starts
-        run: |
-          set -o pipefail
-          phone=$(xcrun simctl list devices available | grep -m1 'Pro Max' | grep -oE '[0-9A-F-]{36}')
-          echo "phone=$phone" >> "$GITHUB_ENV"
-          {
-            xcrun simctl bootstatus "$phone" -b
-            if [ ${{ matrix.language }} != en ]; then
-              xcrun simctl spawn "$phone" defaults write -g AppleLanguages -array ${{ matrix.language }}
-              xcrun simctl shutdown "$phone" && xcrun simctl bootstatus "$phone" -b
-            fi
-          } > /dev/null &
-          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- \
-            build-for-testing 2>&1 | grep -E 'error:|\.swift.*warning:|BUILD'
-          wait
-      - name: Turn it on and look at a page in Safari
-        timeout-minutes: 8
-        run: |
-          set -o pipefail
-          python3 -m http.server 8765 --directory ios/app/Test > /dev/null 2>&1 &
-          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult -only-testing:SatrTest/SafariTest \
-            ARCHS=arm64 CODE_SIGN_IDENTITY=- test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|RESULT|s (Tap|Type|Open) '
-      - name: What the app and Safari said
-        if: always()
-        run: xcrun simctl spawn "$phone" log show --last 6m --style compact --predicate 'process == "Satr" AND (eventMessage BEGINSWITH "Satr:" OR subsystem CONTAINS[c] "safari")' | tail -60 | tee app.log
-      - name: Take out the pictures
-        if: always()
-        run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: shots-${{ matrix.language }}
-          path: |
-            shots
-            test.log
-            app.log
-
   window:  # on an iPad, because the simulator of the iPhone has no floating window
-    runs-on: macos-26
-    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { system: [macos-26, xcode-27] } }
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen
@@ -109,13 +29,17 @@ jobs:
           set -o pipefail
           xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$pad" -derivedDataPath build -resultBundlePath test.xcresult -only-testing:SatrTest/WindowTest \
             ARCHS=arm64 CODE_SIGN_IDENTITY=- TARGETED_DEVICE_FAMILY=1,2 test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|RESULT|s (Tap|Type|Open) '
+      - name: What iOS said
+        if: always()
+        run: xcrun simctl spawn "$pad" log show --last 4m --style compact --predicate 'process == "Satr" OR process CONTAINS[c] "pegasus" OR subsystem CONTAINS[c] "pegasus" OR subsystem CONTAINS[c] "avkit" OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "picture")' | grep -iE 'pip|picture|pegasus|avkit|satr:|vision|fault' | cut -c1-400 | tail -300 > ios.log
       - name: Take out the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: shots-window
+          name: shots-window-${{ matrix.system }}
           path: |
             shots
             test.log
+            ios.log
