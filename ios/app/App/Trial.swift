@@ -26,7 +26,7 @@ final class Trial: ObservableObject {
             guard let reader = await Task.detached(operation: { Reader(words: Bundle.main.url(forResource: "words", withExtension: "js")) }).value
             else { throw FloatingWindow.Failure(errorDescription: "no words") }
             let window = window
-            let follower = Follower(reader: reader) { image in DispatchQueue.main.async { window.show(image) } }
+            let follower = Follower(reader: reader, fold: { flat in DispatchQueue.main.async { window.fold(flat) } }) { image in DispatchQueue.main.async { window.show(image) } }
             self.follower = follower
             screen.window = window
             screen.ended = { [weak self] in self?.stop($0) }
@@ -37,12 +37,12 @@ final class Trial: ObservableObject {
             facts.append("window opened, \(Int(window.size.width))x\(Int(window.size.height))")
             state = .testing
             screen.isTesting = true
-            let veil = try await test(follower)
+            let folds = try await test(follower)
             screen.isTesting = false
-            window.show(nil, veil: veil ?? .plain)
-            follower.place = veil == nil ? .beside : .under
+            window.show(nil)
+            follower.place = folds ? .under : .beside
             follower.start()
-            state = veil == nil ? .beside : .under
+            state = folds ? .under : .beside
             writer = Task { [weak self] in
                 while !Task.isCancelled {
                     self?.write()
@@ -64,6 +64,7 @@ final class Trial: ObservableObject {
         follower?.stop()
         follower = nil
         window.closed = {}
+        window.fold(false)
         window.close()
         screen.isTesting = false
         screen.stop()
@@ -71,10 +72,9 @@ final class Trial: ObservableObject {
 
     func moved(behind: Bool) { follower?.behind = behind }
 
-    /// While the app is green all over, looks at what the capture shows in the place of the window: the window's own colour, or the green behind it.
-    private func test(_ follower: Follower) async throws -> FloatingWindow.Veil? {
-        let own = Self.own.image
-        window.show(own, veil: .plain)
+    /// While the app is green all over and the window pink: does the green come through when the window is folded, and how long does that take?
+    private func test(_ follower: Follower) async throws -> Bool {
+        window.show(Self.own.image)
         var place: CGRect?, picture: Picture?
         for _ in 0..<40 {
             try await wait(100)
@@ -86,40 +86,33 @@ final class Trial: ObservableObject {
         facts.append("picture \(picture.width)x\(picture.height), \(follower.frames) frames")
         guard place != nil else {
             facts.append("the window is not in the picture, middle \(hex(picture.colour(of: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))))")
-            return nil
+            return false
         }
         try await wait(800)  // until it has stopped moving
-        guard let place = follower.next()?.window() ?? place else { return nil }
+        guard let place = follower.next()?.window() ?? place else { return false }
         facts.append("window at \(Int(place.minX)),\(Int(place.minY)) \(Int(place.width))x\(Int(place.height))")
-
-        func look(_ name: String) async throws -> Bool {
-            try await wait(600)
-            let colour = follower.next()?.colour(of: place) ?? -1, isBehind = near(colour, Self.behind)
-            facts.append("\(name): \(isBehind ? "behind" : near(colour, Self.own) ? "own" : "other") \(hex(colour))")
-            return isBehind
-        }
-        _ = try await look("full")
         window.show(nil)
-        _ = try await look("empty")
-        var best: FloatingWindow.Veil?
-        for veil in FloatingWindow.Veil.allCases where veil != .plain {
-            window.show(own, veil: veil)
-            if try await look(veil.rawValue), best == nil { best = veil }
-        }
-        // How long does it take to fold the window, look under it, and open it again?
-        window.show(own, veil: .plain)
-        try await wait(300)
+        try await wait(500)
+        facts.append("empty: \(hex(follower.next()?.colour(of: place) ?? -1))")
+        window.show(Self.own.image)
+        try await wait(500)
+
+        var folds = true
         for flat in [true, false] {
             let start = Date()
             window.fold(flat)
-            var done = false
+            var done = false, colour = -1
             while !done, Date().timeIntervalSince(start) < 2 {
-                try await wait(30)
-                if let colour = follower.next()?.colour(of: place) { done = near(colour, flat ? Self.behind : Self.own) }
+                try await wait(20)
+                if let picture = follower.next() {
+                    colour = picture.colour(of: place)
+                    done = near(colour, flat ? Self.behind : Self.own)
+                }
             }
-            facts.append("\(flat ? "folded" : "opened"): \(done ? "\(Int(Date().timeIntervalSince(start) * 1000)) ms" : "no")")
+            facts.append("\(flat ? "folded" : "opened"): \(done ? "\(Int(Date().timeIntervalSince(start) * 1000)) ms" : "no, \(hex(colour))")")
+            folds = folds && done
         }
-        return best
+        return folds
     }
 
     private func wait(_ ms: Int) async throws {
@@ -128,7 +121,7 @@ final class Trial: ObservableObject {
     }
 
     private func write() {
-        report = (facts + ["window shows what is \(state == .under ? "under" : "beside") it, \(window.veil.rawValue)", "frames: \(follower?.frames ?? 0)"]
+        report = (facts + ["window shows what is \(follower?.place == .under ? "under" : "beside") it", "frames: \(follower?.frames ?? 0)"]
             + (follower?.report ?? [])).joined(separator: "\n")
     }
 

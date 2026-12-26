@@ -11,7 +11,7 @@ let chat: [(text: String, word: String?)] = [
     ("طيب خلينا نطلع نتعشى", nil), ("بلا خرا هسا تعال", "خرا"), ("ok see you at the class", nil), ("this is bullshit", "bullshit"), ("تصبح على خير", nil)]
 var places: [(word: String, box: CGRect)] = []
 
-/// The chat as WhatsApp shows it at the usual text size, with the border of the window over it.
+/// The chat as WhatsApp shows it at the usual text size, with the window over it.
 func screen(scroll: CGFloat, window: CGRect?) -> CVPixelBuffer {
     var buffer: CVPixelBuffer?
     CVPixelBufferCreate(nil, Int(size.width), Int(size.height), kCVPixelFormatType_32BGRA,
@@ -40,6 +40,8 @@ func screen(scroll: CGFloat, window: CGRect?) -> CVPixelBuffer {
         }
     }
     if let window {
+        context.setFillColor(.hex(0x1C1C1E))
+        context.fill(CGRect(x: window.minX, y: size.height - window.maxY, width: window.width, height: window.height))
         context.setStrokeColor(.hex(Picture.border))
         context.setLineWidth(9)
         context.addPath(CGPath(roundedRect: CGRect(x: window.minX, y: size.height - window.maxY, width: window.width, height: window.height).insetBy(dx: 4.5, dy: 4.5),
@@ -65,7 +67,7 @@ func save(_ image: CGImage, _ name: String) {
 /// Each bad word in the region has to look different from the screen, and the lines without one the same.
 func judge(_ image: CGImage, _ region: CGRect, _ name: String) {
     save(image, name)
-    guard let original = Picture(screen(scroll: scroll, window: window))?.crop(region), let before = Picture(original, original.width, original.height),
+    guard let original = Picture(screen(scroll: scroll, window: nil))?.crop(region), let before = Picture(original, original.width, original.height),
           let after = Picture(image, image.width, image.height) else { return check(false, "\(name): no picture") }
     func isChanged(_ x: CGFloat, _ y: CGFloat) -> Bool {
         let place = CGRect(x: x - region.minX - 2, y: y - region.minY - 2, width: 4, height: 4)
@@ -93,7 +95,12 @@ let window = CGRect(x: 30, y: 640, width: 1224, height: 918)
 var shown: [CGImage] = []
 
 for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
-    let follower = Follower(reader: reader) { shown.append($0) }
+    var feed: (CVPixelBuffer) -> Void = { _ in }, folds = 0, moves = false
+    let follower = Follower(reader: reader, fold: { flat in
+        if flat { folds += 1 } else if moves { scroll += 140 }
+        feed(screen(scroll: scroll, window: flat ? nil : window))
+    }) { shown.append($0) }
+    feed = follower.feed
     follower.place = place
     shown = []; scroll = 0
     follower.feed(screen(scroll: scroll, window: window))
@@ -101,37 +108,52 @@ for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
     check(found.map { abs($0.minX - window.minX) <= 6 && abs($0.minY - window.minY) <= 6 && abs($0.maxX - window.maxX) <= 6 && abs($0.maxY - window.maxY) <= 6 } == true, "\(name): the window is found at \(found ?? .null)")
     let region = place == .under ? found! : Picture(screen(scroll: 0, window: window))!.beside(found!)
     follower.step(at: 0)
-    check(shown.count == 1 && shown[0].width == 64, "\(name): blurred first")
+    check(shown.allSatisfy { $0.width == 64 }, "\(name): blurred first")
     follower.step(at: 0.1)
-    check(shown.count == 1, "\(name): waits until the screen is still")
-    follower.step(at: 0.3)
-    check(shown.count == 2, "\(name): then shown")
+    check(shown.allSatisfy { $0.width == 64 } && folds == 0, "\(name): waits until the screen is still")
+    follower.step(at: 0.4)
+    check(shown.last?.width == Int(region.width) && folds == (place == .under ? 1 : 0), "\(name): then shown")
     judge(shown.last!, region, "\(name)-1")
     follower.feed(screen(scroll: 0, window: window))
-    follower.step(at: 0.4)
-    check(shown.count == 2, "\(name): the same screen is not read again")
+    var before = shown.count
+    follower.step(at: 0.8)
+    follower.step(at: 1.2)
+    check(shown.count == before && folds < 2, "\(name): the same screen is not read again")
 
     scroll = 420
     follower.feed(screen(scroll: scroll, window: window))
-    follower.step(at: 0.5)
-    check(shown.count == 3 && shown[2].width == 64, "\(name): blurred when it moves")
-    follower.step(at: 0.8)
+    follower.step(at: 1.3)
+    check(shown.count == before + 1 && shown.last!.width == 64, "\(name): blurred when it moves")
+    follower.step(at: 1.7)
     judge(shown.last!, region, "\(name)-2")
 
     // It moves on while it is being read: what was read may not be shown any more.
     scroll = 560
     follower.feed(screen(scroll: scroll, window: window))
-    follower.step(at: 0.9)
+    follower.step(at: 1.8)
     let later = screen(scroll: 700, window: window)
-    DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { follower.feed(later) }
-    let before = shown.count
-    follower.step(at: 1.2)
-    check(shown.count == before + 1 && shown.last!.width == 64, "\(name): a screen that moved on is blurred, not shown")
+    DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { follower.feed(later) }
+    before = shown.count
+    follower.step(at: 2.2)
+    check(shown.count > before && shown[before...].allSatisfy { $0.width == 64 }, "\(name): a screen that moved on is blurred, not shown")
 
-    follower.feed(screen(scroll: 0, window: nil))
-    let count = shown.count
-    follower.step(at: 1.25)
-    check(shown.count == count, "\(name): no window, nothing to do")
+    if place == .under {
+        // It goes on moving while the window looks under itself: that picture is old already.
+        moves = true; scroll = 0
+        follower.feed(screen(scroll: scroll, window: window))
+        follower.step(at: 1e9)
+        before = shown.count
+        follower.step(at: 1e9 + 0.4)
+        check(shown.count == before, "\(name): what is old already is not read")
+        folds = 0
+        follower.step(at: 1e9 + 0.8)
+        check(folds == 0, "\(name): then it waits before it folds again")
+    } else {
+        follower.feed(screen(scroll: 0, window: nil))
+        before = shown.count
+        follower.step(at: 1.25)
+        check(shown.count == before, "\(name): no window, nothing to do")
+    }
     for line in follower.report { print("    ", line) }
 }
 

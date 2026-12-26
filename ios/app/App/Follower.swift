@@ -3,8 +3,8 @@ import CoreVideo
 import Foundation
 import VideoToolbox
 
-/// Follows the screen. What changed is blurred at once, and shown again with its words covered when it has been read,
-/// so nothing is ever shown before it was read.
+/// Follows the screen. When it changes, the window is blurred at once, and shows the text again with its words covered when it has been read,
+/// so it never shows anything that was not read.
 final class Follower {
     enum Place { case under, beside }  // what the window shows: what it covers, or what is next to it
 
@@ -18,16 +18,18 @@ final class Follower {
     }
 
     private let reader: Reader
-    private let show: (CGImage) -> Void
+    private let fold: (Bool) -> Void, show: (CGImage) -> Void
     private let queue = DispatchQueue(label: "satr.follower", qos: .userInitiated)
     private let lock = NSLock()
     private var timer: DispatchSourceTimer?
     private var latest: CVPixelBuffer?
-    private var picture: Picture?
+    private var picture: Picture?  // what is read: for `.under` the screen as it was without the window
     private var region = CGRect.null, cells: Picture?, since = 0.0, isRead = false
+    private var looks = Pace(), blinks = 0
 
-    init(reader: Reader, show: @escaping (CGImage) -> Void) {
+    init(reader: Reader, fold: @escaping (Bool) -> Void, show: @escaping (CGImage) -> Void) {
         self.reader = reader
+        self.fold = fold
         self.show = show
     }
 
@@ -52,24 +54,62 @@ final class Follower {
 
     func step(at now: Double) {
         if let picture = next() {
-            self.picture = picture
+            if place == .beside { self.picture = picture }
             if changed(picture) { blur(at: now) }
         }
-        guard !isRead, now - since > 0.15, let image = picture?.crop(region), let covered = read(image) else { return }
+        guard !isRead, !region.isNull, now - since > (place == .under ? 0.3 : 0.15) else { return }
+        if place == .under {
+            guard let bare = look() else { since = now + 1; return }
+            picture = bare
+            if let small = bare.small(region)?.image { show(small) }
+        }
+        guard let image = picture?.crop(region), let covered = read(image) else { since = now + 1; return }
         // The screen may have moved on while this was read.
         if let picture = next() {
-            self.picture = picture
+            if place == .beside { self.picture = picture }
             if changed(picture) { return blur(at: Date.timeIntervalSinceReferenceDate) }
         }
         isRead = true
         show(covered)
     }
 
-    /// Compares small versions, so that a blinking cursor does not count.
+    /// Folds the window for a moment and takes the screen without it. Nil if the screen moved on meanwhile, or if the window did not fold.
+    private func look() -> Picture? {
+        let start = Date()
+        func wait(_ seconds: Double, until done: () -> Bool) { let end = Date() + seconds; while !done(), Date() < end { usleep(8000) } }
+        var bare: Picture?
+        func isBare() -> Bool {
+            if let picture = next(), picture.window() == nil { bare = picture }
+            return bare != nil
+        }
+        fold(true)
+        wait(0.7, until: isBare)
+        if bare != nil { usleep(30000); _ = isBare() }  // the end of the folding
+        fold(false)
+        let ms = Int(Date().timeIntervalSince(start) * 1000)
+
+        // iOS may open it in another size or place.
+        region = .null
+        cells = nil
+        var still = Date()
+        wait(1.5) {
+            if let picture = next(), changed(picture) { still = Date() }
+            return !region.isNull && Date().timeIntervalSince(still) > 0.15
+        }
+        let isSame = cells.flatMap { now in bare?.small(around: region).map { !now.differs(from: $0, by: 0.04) } } ?? false
+        lock.withLock {
+            looks.count += 1
+            looks.ms += ms
+            if !isSame { blinks += 1 }
+        }
+        return isSame ? bare : nil
+    }
+
+    /// Compares small versions, so that a blinking cursor does not count. What is under the window cannot be seen, so there everything around it is compared.
     private func changed(_ picture: Picture) -> Bool {
         guard let window = picture.window() else { return false }  // it is being moved, or something is in front of it
         let region = place == .under ? window : picture.beside(window)
-        guard !region.isNull, let cells = picture.small(region) else { return false }
+        guard !region.isNull, let cells = place == .under ? picture.small(around: window) : picture.small(region) else { return false }
         if let old = self.cells, abs(region.minX - self.region.minX) < 4, abs(region.minY - self.region.minY) < 4,
            abs(region.height - self.region.height) < 4, !cells.differs(from: old) { return false }
         self.region = region
@@ -80,7 +120,7 @@ final class Follower {
     private func blur(at now: Double) {
         since = now
         isRead = false
-        if let image = cells?.image { show(image) }
+        if let image = place == .under ? picture?.small(region)?.image : cells?.image { show(image) }
     }
 
     private func read(_ image: CGImage) -> CGImage? {
@@ -112,7 +152,8 @@ final class Follower {
     }
 
     var report: [String] {
-        lock.withLock { log }.sorted { $0.key < $1.key }.map { key, pace in
+        let looked = lock.withLock { looks.count == 0 ? [] : ["looked under it: \(looks.count) x \(looks.ms / looks.count) ms, \(blinks) for nothing, window \(Int(region.width))x\(Int(region.height))"] }
+        return looked + lock.withLock { log }.sorted { $0.key < $1.key }.map { key, pace in
             "\(key): \(pace.count) x \(pace.ms / max(pace.count, 1)) ms, \(pace.lines) lines, \(pace.marks) covered" + (pace.failure.map { ", failed \($0)" } ?? "")
         }
     }
@@ -150,13 +191,25 @@ struct Picture {
         crop(region).flatMap { Picture($0, 64, max(Int(64 * region.height / region.width), 1)) }
     }
 
-    func differs(from other: Picture) -> Bool {
+    /// The whole screen like that, without the window, its shadow and the bar at the top.
+    func small(around window: CGRect) -> Picture? {
+        guard let small = small(CGRect(x: 0, y: 0, width: width, height: height)) else { return nil }
+        let scale = 64 / CGFloat(width), margin = CGFloat(width) / 10
+        small.context.setFillColor(.hex(0))
+        for hole in [window.insetBy(dx: -margin, dy: -margin), CGRect(x: 0, y: 0, width: width, height: height / 20)] {
+            small.context.fill(CGRect(x: hole.minX * scale, y: CGFloat(small.height) - hole.maxY * scale, width: hole.width * scale, height: hole.height * scale))
+        }
+        return small
+    }
+
+    /// By more than a few pixels, or by more than a part of all of them.
+    func differs(from other: Picture, by part: Double = 0) -> Bool {
         guard width == other.width, height == other.height else { return true }
         let a = bytes, b = other.bytes
         var count = 0
         for i in stride(from: 0, to: width * height * 4, by: 4)
         where (0..<3).reduce(0, { $0 + abs(Int(a[i + $1]) - Int(b[i + $1])) }) > 60 { count += 1 }
-        return count > 5
+        return count > max(5, Int(part * Double(width * height)))
     }
 
     /// The average colour of the middle of a region.

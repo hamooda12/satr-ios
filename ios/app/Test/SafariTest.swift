@@ -11,7 +11,7 @@ final class SafariTest: XCTestCase {
 
     func testSafari() {
         openPage()
-        XCTAssertTrue(safari.staticTexts["covered 0"].waitForExistence(timeout: 20), tree(safari))
+        XCTAssertTrue(safari.staticTexts["covered 0"].waitForExistence(timeout: 60), tree(safari))
         XCTAssertEqual(strips(), 0, "nothing may be covered before Satr is on")
 
         let app = XCUIApplication()

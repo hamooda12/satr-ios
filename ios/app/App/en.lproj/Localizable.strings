@@ -20,7 +20,7 @@
 "window_open" = "Open the window";
 "window_close" = "Close the window";
 "window_testing" = "One moment, Satr is testing the window…";
-"window_under" = "Ready. Open WhatsApp and drag the window over the text. It shows what is under it, covered.";
+"window_under" = "Ready. Open WhatsApp and drag the window over the text. When the screen is still, it folds for a moment to see what is under it, then shows it covered.";
 "window_beside" = "Ready. Open WhatsApp and leave the window at the top. It shows the text below it, covered.";
 "window_problem %@" = "It did not work: %@";
 "window_share" = "Send the report";

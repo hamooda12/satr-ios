@@ -2,7 +2,7 @@ import CoreMedia
 import UIKit
 #if targetEnvironment(simulator)
 
-/// A simulator cannot capture its screen. This draws a chat with the window on it, as an iPhone would give it if the veil "video" worked.
+/// A simulator cannot capture its screen. This draws a chat with the window on it, as an iPhone would give it. Every 8 seconds there is a new message.
 @MainActor
 final class Screen {
     static let isSupported = true
@@ -34,12 +34,14 @@ final class Screen {
         (isTesting ? Trial.behind : UIColor(white: 0.08, alpha: 1)).setFill()
         UIRectFill(CGRect(origin: .zero, size: size))
         if !isTesting {
-            for (n, line) in ["كيفك يا زلمة شو الأخبار", "كس امك على هالحكي", "طيب خلينا نطلع نتعشى", "what the fuck bro", "منيوك هالشب مش طبيعي", "ok see you at the class"].enumerated() {
-                line.draw(at: CGPoint(x: 90, y: 960 + n * 140), withAttributes: [.font: UIFont.systemFont(ofSize: 51), .foregroundColor: UIColor.white])
+            let chat = ["كيفك يا زلمة شو الأخبار", "كس امك على هالحكي", "طيب خلينا نطلع نتعشى", "what the fuck bro", "منيوك هالشب مش طبيعي", "ok see you at the class"]
+            for n in 0..<16 {
+                chat[(n + tick / 80) % chat.count].draw(at: CGPoint(x: 90, y: 260 + n * 140), withAttributes: [.font: UIFont.systemFont(ofSize: 51), .foregroundColor: UIColor.white])
             }
         }
         guard let window, !window.isFlat else { return buffer }
-        if window.veil != .video, isTesting { Trial.own.setFill(); UIRectFill(place) }
+        (isTesting ? Trial.own : UIColor(cgColor: .hex(0x1C1C1E))).setFill()
+        UIRectFill(place)
         UIColor(cgColor: .hex(Picture.border)).setStroke()
         let edge = UIBezierPath(roundedRect: place.insetBy(dx: 4.5, dy: 4.5), cornerRadius: 40)
         edge.lineWidth = 9

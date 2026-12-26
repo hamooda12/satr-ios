@@ -65,7 +65,7 @@ This way has been tested in Safari on an iOS 26 simulator, in Arabic and English
 
 The Satr app has a button "Open the window". Once you allow it, Satr captures the screen, reads it on the phone with Apple's text recognition, and shows it in a floating window with the words covered. It stores and sends nothing.
 
-An iPhone lets an app draw over another one only in a window like this. So Satr first tests whether your phone lets the window show what is under it: then the carpet is where the word is. If not, the window shows the text next to it. Your own words do not work in it yet, and it has not been tested on a real iPhone.
+An iPhone lets an app draw over another one only in a window like this. A captured screen has the window in it too, so when the screen has changed and is still again, the window folds for a moment, captures what is under it, and opens again with the carpet where the word is. Satr first tests whether your phone allows this. If not, the window shows the text next to it. Your own words do not work in it yet, and it has not been tested on a real iPhone.
 
 ### One file with the Userscripts app, nothing to renew
 

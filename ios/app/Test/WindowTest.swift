@@ -19,11 +19,12 @@ final class WindowTest: XCTestCase {
         print("RESULT \(report.exists ? report.label.replacingOccurrences(of: "\n", with: "\nRESULT ") : "no report")")
         XCTAssertTrue(isReady)
         XCUIDevice.shared.press(.home)
-        for n in 1...3 { sleep(3); shoot("4 home \(n)") }
+        for n in 1...8 { sleep(2); shoot("4 home \(n)") }
         app.activate()
         sleep(3)
         shoot("5 app again")
         print("RESULT \(report.label.replacingOccurrences(of: "\n", with: "\nRESULT "))")
+        XCTAssertTrue(report.label.contains("looked under it"))
         XCTAssertTrue(report.label.contains("behind auto") || report.label.contains("behind cpu"), "it goes on reading while another app is in front")
     }
 
