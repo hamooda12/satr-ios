@@ -10,7 +10,8 @@ struct SatrApp: App {
 struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var on: Bool?  // nil when Safari does not say: before iOS 26.2
-    @State private var expires = Signature.expires
+    @State private var stuck = false  // the button could not open the settings: Safari sometimes refuses (Apple knows it as FB21458882)
+    private let expires = Signature.expires
 
     /// Read from the app itself, because the tool that signs the app may change it.
     private static let safari = Bundle.main.builtInPlugInsURL
@@ -30,9 +31,9 @@ struct Home: View {
                 .overlay(alignment: .bottom) { Color.stitch.frame(height: 3) }
                 VStack(alignment: .leading, spacing: 20) {
                     if on != true {
-                        if #available(iOS 26.2, *) {
+                        if #available(iOS 26.2, *), !stuck {
                             step(1, "step_open")
-                            Button { SFSafariSettings.openExtensionsSettings(forIdentifiers: [Self.safari]) } label: {
+                            Button { Task { await open() } } label: {
                                 Text("turn_on").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 50)
                                     .background(Color.button, in: .rect(cornerRadius: 8)).foregroundStyle(Color.onButton)
                             }
@@ -66,9 +67,20 @@ struct Home: View {
         }
     }
 
+    @available(iOS 26.2, *)
+    private func open() async {
+        do { try await SFSafariSettings.openExtensionsSettings(forIdentifiers: [Self.safari]) } catch {
+            NSLog("Satr: settings of %@ did not open: %@", Self.safari, "\(error)")
+            stuck = true
+        }
+    }
+
     private func look() async {
         guard #available(iOS 26.2, *) else { return Signature.scheduleReminder() }
-        on = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Self.safari).isEnabled
+        do { on = try await SFSafariExtensionManager.stateOfExtension(withIdentifier: Self.safari).isEnabled } catch {
+            NSLog("Satr: no state of %@: %@", Self.safari, "\(error)")
+            on = nil
+        }
         if on == true { Signature.scheduleReminder() }  // it asks for permission, so not before Satr works
     }
 }

@@ -4,8 +4,8 @@
 "off_text" = "Nothing is covered right now.";
 "about" = "Covers swear words in Safari. Nothing leaves this phone.";
 "turn_on" = "Turn on Satr";
-"step_open" = "Tap the button, then turn on “Allow Extension”.";
-"step_path" = "Open Settings › Safari › Extensions › Satr, then turn on “Allow Extension”.";
+"step_open" = "Tap the button, choose Satr if you see a list, then turn on “Allow Extension”.";
+"step_path" = "Open Settings › Apps › Safari › Extensions › Satr, then turn on “Allow Extension”.";
 "step_sites" = "On the same page, under “Permissions”, set all websites to “Allow”.";
 "words" = "My words and mild insults";
 "words_text" = "In Safari, open the page menu next to the address and choose Satr.";

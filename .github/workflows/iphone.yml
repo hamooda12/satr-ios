@@ -33,26 +33,45 @@ jobs:
         with: { name: build-log, path: build.log }
   safari:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { language: [en, ar] }
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen
       - run: python3 build_ios.py && cd ios/app && xcodegen generate
+      - name: Build, while the simulator starts
+        run: |
+          set -o pipefail
+          phone=$(xcrun simctl list devices available | grep -m1 'Pro Max' | grep -oE '[0-9A-F-]{36}')
+          echo "phone=$phone" >> "$GITHUB_ENV"
+          settings="$HOME/Library/Developer/CoreSimulator/Devices/$phone/data/Library/Preferences/.GlobalPreferences.plist"
+          mkdir -p "$(dirname "$settings")"
+          defaults write "$settings" AppleLanguages -array ${{ matrix.language }}
+          defaults write "$settings" AppleLocale ${{ matrix.language }}
+          xcrun simctl bootstatus "$phone" -b > /dev/null &
+          xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- \
+            build-for-testing 2>&1 | grep -E 'error:|\.swift.*warning:|BUILD'
+          wait
       - name: Turn it on and look at a page in Safari
+        timeout-minutes: 8
         run: |
           set -o pipefail
           python3 -m http.server 8765 --directory ios/app/Test > /dev/null 2>&1 &
-          phone=$(xcrun simctl list devices available | grep -m1 'Pro Max' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$phone" -b | tail -1
           xcodebuild -project ios/app/Satr.xcodeproj -scheme Satr -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult \
-            ARCHS=arm64 CODE_SIGN_IDENTITY=- test 2>&1 | tee test.log | grep -vE '^    (cd|export|/)|^$' | grep -E 'error:|\.swift.*warning:|Test Case|TEST|BUILD|^ +t = '
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- test-without-building 2>&1 | tee test.log | grep -E 'error:|Test Case|TEST|s (Tap|Type|Open) '
+      - name: What the app and Safari said
+        if: failure()
+        run: xcrun simctl spawn "$phone" log show --last 6m --style compact --predicate 'process == "Satr" OR eventMessage CONTAINS "app.satr"' | tail -80 | tee app.log
       - name: Take out the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path test.xcresult --output-path shots
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: shots
+          name: shots-${{ matrix.language }}
           path: |
             shots
             test.log
+            app.log
