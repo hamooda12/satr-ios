@@ -61,7 +61,7 @@ final class Follower {
         if place == .under {
             guard let bare = look() else { since = now + 1; return }
             picture = bare
-            if let small = bare.small(region)?.image { show(small) }
+            if let blurred = bare.small(region, 20)?.image { show(blurred) }
         }
         guard let image = picture?.crop(region), let covered = read(image) else { since = now + 1; return }
         // The screen may have moved on while this was read.
@@ -120,7 +120,7 @@ final class Follower {
     private func blur(at now: Double) {
         since = now
         isRead = false
-        if let image = place == .under ? picture?.small(region)?.image : cells?.image { show(image) }
+        if let blurred = picture?.small(region, 20)?.image { show(blurred) }
     }
 
     private func read(_ image: CGImage) -> CGImage? {
@@ -186,9 +186,9 @@ struct Picture {
 
     func crop(_ region: CGRect) -> CGImage? { region.isNull ? nil : image?.cropping(to: region) }
 
-    /// 64 pixels wide: too few to read anything in it.
-    func small(_ region: CGRect) -> Picture? {
-        crop(region).flatMap { Picture($0, 64, max(Int(64 * region.height / region.width), 1)) }
+    /// To compare 64 pixels are enough. To show it blurred there have to be fewer: with 64 one can still guess the words.
+    func small(_ region: CGRect, _ wide: Int = 64) -> Picture? {
+        crop(region).flatMap { Picture($0, wide, max(Int(CGFloat(wide) * region.height / region.width), 1)) }
     }
 
     /// The whole screen like that, without the window, its shadow and the bar at the top.

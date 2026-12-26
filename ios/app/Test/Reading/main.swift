@@ -108,9 +108,9 @@ for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
     check(found.map { abs($0.minX - window.minX) <= 6 && abs($0.minY - window.minY) <= 6 && abs($0.maxX - window.maxX) <= 6 && abs($0.maxY - window.maxY) <= 6 } == true, "\(name): the window is found at \(found ?? .null)")
     let region = place == .under ? found! : Picture(screen(scroll: 0, window: window))!.beside(found!)
     follower.step(at: 0)
-    check(shown.allSatisfy { $0.width == 64 }, "\(name): blurred first")
+    check(shown.allSatisfy { $0.width == 20 }, "\(name): blurred first")
     follower.step(at: 0.1)
-    check(shown.allSatisfy { $0.width == 64 } && folds == 0, "\(name): waits until the screen is still")
+    check(shown.allSatisfy { $0.width == 20 } && folds == 0, "\(name): waits until the screen is still")
     follower.step(at: 0.4)
     check(shown.last?.width == Int(region.width) && folds == (place == .under ? 1 : 0), "\(name): then shown")
     judge(shown.last!, region, "\(name)-1")
@@ -123,7 +123,7 @@ for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
     scroll = 420
     follower.feed(screen(scroll: scroll, window: window))
     follower.step(at: 1.3)
-    check(shown.count == before + 1 && shown.last!.width == 64, "\(name): blurred when it moves")
+    check(shown.count == before + 1 && shown.last!.width == 20, "\(name): blurred when it moves")
     follower.step(at: 1.7)
     judge(shown.last!, region, "\(name)-2")
 
@@ -135,7 +135,7 @@ for (name, place) in [("under", Follower.Place.under), ("beside", .beside)] {
     DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { follower.feed(later) }
     before = shown.count
     follower.step(at: 2.2)
-    check(shown.count > before && shown[before...].allSatisfy { $0.width == 64 }, "\(name): a screen that moved on is blurred, not shown")
+    check(shown.count > before && shown[before...].allSatisfy { $0.width == 20 }, "\(name): a screen that moved on is blurred, not shown")
 
     if place == .under {
         // It goes on moving while the window looks under itself: that picture is old already.
