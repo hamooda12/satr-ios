@@ -59,6 +59,8 @@ Your own words and mild insults: in Safari, open the page menu next to the addre
 
 A free signature lasts 7 days. Sideloadly renews it by itself while the computer and the iPhone are on the same Wi-Fi, and Satr reminds you a day before it ends. Apple allows three such apps on a phone.
 
+This way has been tested in Safari on an iOS 26 simulator, in Arabic and English, and not on a real iPhone yet.
+
 ### One file with the Userscripts app, nothing to renew
 
 1. Install the free app [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) from the App Store and open it once.
