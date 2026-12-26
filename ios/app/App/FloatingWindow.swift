@@ -14,7 +14,7 @@ final class FloatingWindow: NSObject, @preconcurrency AVPictureInPictureControll
     private(set) var veil = Veil.plain
     private let content = AVPictureInPictureVideoCallViewController(), pane = Pane()
     private var controller: AVPictureInPictureController?
-    private var failure: Error?
+    private var failure: String?, isOpening = false
 
     struct Failure: LocalizedError { var errorDescription: String? }
 
@@ -43,13 +43,16 @@ final class FloatingWindow: NSObject, @preconcurrency AVPictureInPictureControll
         controller.delegate = self
         controller.canStartPictureInPictureAutomaticallyFromInline = true
         self.controller = controller
-        for _ in 0..<50 where !controller.isPictureInPicturePossible { try await Task.sleep(for: .milliseconds(100)) }
-        guard controller.isPictureInPicturePossible else { throw Failure(errorDescription: "window: not possible now") }
+        // iOS refuses it, often without a word, until the app is in front again after the sheet for the capture. So ask more than once.
         failure = nil
-        controller.startPictureInPicture()
-        for _ in 0..<50 where !controller.isPictureInPictureActive && failure == nil { try await Task.sleep(for: .milliseconds(100)) }
-        if let failure { throw failure }
-        guard controller.isPictureInPictureActive else { throw Failure(errorDescription: "window: did not open") }
+        isOpening = false
+        for _ in 0..<20 {
+            try await Task.sleep(for: .milliseconds(400))
+            if controller.isPictureInPictureActive { return }
+            if !isOpening, controller.isPictureInPicturePossible, source.window?.windowScene?.activationState == .foregroundActive { controller.startPictureInPicture() }
+        }
+        let state = source.window?.windowScene?.activationState.rawValue ?? -9
+        throw Failure(errorDescription: "window: did not open, \(failure ?? "no reason given"), possible \(controller.isPictureInPicturePossible), opening \(isOpening), scene \(state)")
     }
 
     func close() {
@@ -64,7 +67,12 @@ final class FloatingWindow: NSObject, @preconcurrency AVPictureInPictureControll
         pane.show(image, self.veil)
     }
 
-    func pictureInPictureController(_: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) { failure = error }
+    func pictureInPictureControllerWillStartPictureInPicture(_: AVPictureInPictureController) { isOpening = true }
+    func pictureInPictureController(_: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
+        let error = error as NSError
+        failure = "\(error.domain) \(error.code) \(error.localizedFailureReason ?? error.localizedDescription)"
+        isOpening = false
+    }
 
     func pictureInPictureControllerDidStopPictureInPicture(_: AVPictureInPictureController) { closed() }
 }

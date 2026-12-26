@@ -35,7 +35,8 @@ func screen(scroll: CGFloat, window: CGRect?) -> CVPixelBuffer {
         if let word = line.word {
             let range = (line.text as NSString).range(of: word)
             let ends = [range.location, range.location + range.length].map { CTLineGetOffsetForStringIndex(drawn, $0, nil) }.sorted()
-            places.append((word, CGRect(x: left + ends[0], y: middle - 30, width: ends[1] - ends[0], height: 60)))
+            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(text.attributedSubstring(from: range)), .useGlyphPathBounds)
+            places.append((word, CGRect(x: left + ends[0], y: middle + 16 - ink.maxY, width: ends[1] - ends[0], height: ink.height)))
         }
     }
     if let window {

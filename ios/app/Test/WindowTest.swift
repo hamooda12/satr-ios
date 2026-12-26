@@ -17,7 +17,7 @@ final class WindowTest: XCTestCase {
         let isReady = ready.waitForExistence(timeout: 40)
         shoot("3 ready")
         print("RESULT \(report.exists ? report.label.replacingOccurrences(of: "\n", with: "\nRESULT ") : "no report")")
-        XCTAssertTrue(isReady, app.debugDescription)
+        XCTAssertTrue(isReady)
         XCUIDevice.shared.press(.home)
         for n in 1...3 { sleep(3); shoot("4 home \(n)") }
         app.activate()
