@@ -315,7 +315,7 @@ function start(prepare) {
   if (!globalThis.Highlight) return () => {};  // iOS 17.1 or older
   const SLICE = 8;  // ms of work before the page gets its turn
   const SKIP = new Set(["script", "style", "noscript", "textarea", "title"]);
-  const cloth = new Highlight(), drawn = new WeakMap(), boxes = new WeakMap(), queue = [];
+  const cloth = new Highlight(), drawn = new WeakMap(), boxes = new WeakMap(), queue = [], fresh = [];
   const sheet = new CSSStyleSheet();
   sheet.replaceSync("::highlight(satr){color:#26365e;background-color:#26365e;text-shadow:none}");
   CSS.highlights.set("satr", cloth);
@@ -352,21 +352,30 @@ function start(prepare) {
     if (!found.length) return;
     const ranges = found.map(([from, to]) => new StaticRange({ startContainer: node, startOffset: from, endContainer: node, endOffset: to }));
     drawn.set(node, ranges);
-    if (shown(node)) for (const r of ranges) cloth.add(r);
-    else {
-      let box = parent, display;
-      while (/^(inline|contents)$/.test(display = getComputedStyle(box).display) && box.parentElement) box = box.parentElement;  // these have no size
-      if (!boxes.has(box)) boxes.set(box, new Set());
-      boxes.get(box).add(node);
-      sized.observe(box);
-      if (display === "none") seen.observe(box);
-    }
+    fresh.push(node);
     // Safari does not paint highlights on text that cannot be selected (WebKit bug 278455).
     const style = getComputedStyle(parent), set = (name, value) => parent.style.setProperty(name, value, "important");
     if (style.webkitUserSelect === "none") set("-webkit-user-select", "text");
     if (style.webkitTextFillColor !== style.color) {  // it would be drawn over the bar, so let the text have it as its normal colour
       set("color", style.webkitTextFillColor);
       set("-webkit-text-fill-color", "currentcolor");
+    }
+  }
+
+  // Asking whether text is shown makes Safari lay out the page, so ask for all new words together.
+  function place() {
+    for (const node of fresh.splice(0)) {
+      if (!node.isConnected || !drawn.has(node)) continue;
+      if (shown(node)) {
+        for (const r of drawn.get(node)) cloth.add(r);
+        continue;
+      }
+      let box = node.parentElement, display;
+      while (/^(inline|contents)$/.test(display = getComputedStyle(box).display) && box.parentElement) box = box.parentElement;  // these have no size
+      if (!boxes.has(box)) boxes.set(box, new Set());
+      boxes.get(box).add(node);
+      sized.observe(box);
+      if (display === "none") seen.observe(box);
     }
   }
 
@@ -385,9 +394,10 @@ function start(prepare) {
       if (n % 16 === 0 && performance.now() > end) {
         waiting = true;
         setTimeout(work);
-        return;
+        break;
       }
     }
+    place();
   }
 
   new MutationObserver(changes => {
