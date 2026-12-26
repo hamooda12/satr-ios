@@ -61,27 +61,28 @@ func save(_ image: CGImage, _ name: String) {
     CGImageDestinationFinalize(file)
 }
 
-/// Each bad word in the region has to be under a carpet, and nothing else.
+/// Each bad word in the region has to look different from the screen, and the lines without one the same.
 func judge(_ image: CGImage, _ region: CGRect, _ name: String) {
     save(image, name)
-    guard let picture = Picture(image, image.width, image.height) else { return check(false, "\(name): no picture") }
+    guard let original = Picture(screen(scroll: scroll, window: window))?.crop(region), let before = Picture(original, original.width, original.height),
+          let after = Picture(image, image.width, image.height) else { return check(false, "\(name): no picture") }
+    func isChanged(_ x: CGFloat, _ y: CGFloat) -> Bool {
+        let place = CGRect(x: x - region.minX - 2, y: y - region.minY - 2, width: 4, height: 4)
+        let (a, b) = (before.colour(of: place), after.colour(of: place))
+        return [16, 8, 0].contains { abs((a >> $0 & 255) - (b >> $0 & 255)) > 12 }
+    }
     let expected = places.filter { region.insetBy(dx: 0, dy: 20).contains($0.box) }
-    func isCarpet(_ x: CGFloat, _ y: CGFloat) -> Bool {
-        let box = CGRect(x: x - region.minX - 1, y: y - region.minY - 1, width: 2, height: 2)
-        let c = picture.crop(box).flatMap { Picture($0, 1, 1) }?.colour(of: CGRect(x: 0, y: 0, width: 1, height: 1)) ?? 0
-        return [0x7D2230, 0x26365E, 0xC9A24A].contains { colour in
-            [16, 8, 0].allSatisfy { abs((c >> $0 & 255) - (colour >> $0 & 255)) < 25 } }
-    }
     for (word, box) in expected {
-        let hit = (1..<20).filter { isCarpet(box.minX + box.width * CGFloat($0) / 20, box.midY) }.count
-        check(hit >= 18, "\(name): \(word) is covered, \(hit) of 19 places")
+        var hits = 0
+        for row in [0.05, 0.3, 0.5, 0.7, 0.95] { hits += (1..<20).filter { isChanged(box.minX + box.width * CGFloat($0) / 20, box.minY + box.height * row) }.count }
+        check(hits >= 90, "\(name): \(word) is covered, \(hits) of 95 places")
     }
-    var carpets = 0
+    var others = 0
     for (n, line) in chat.enumerated() where line.word == nil {
         let y = 420 + CGFloat(n) * 156 - scroll
-        if region.minY + 40 < y, y < region.maxY - 40 { carpets += stride(from: region.minX + 20, to: region.maxX - 20, by: 6).filter { isCarpet($0, y) }.count > 12 ? 1 : 0 }
+        if region.minY + 40 < y, y < region.maxY - 40 { others += stride(from: region.minX + 20, to: region.maxX - 20, by: 6).filter { isChanged($0, y) }.count }
     }
-    check(carpets == 0, "\(name): nothing else is covered")
+    check(others == 0, "\(name): nothing else is covered")
     print("     \(expected.count) words were in it")
 }
 
